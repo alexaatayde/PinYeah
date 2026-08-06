@@ -43,6 +43,11 @@ export type Crate = $Result.DefaultSelection<Prisma.$CratePayload>
  * 
  */
 export type ConveyorStation = $Result.DefaultSelection<Prisma.$ConveyorStationPayload>
+/**
+ * Model WeightClass
+ * 
+ */
+export type WeightClass = $Result.DefaultSelection<Prisma.$WeightClassPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -221,6 +226,16 @@ export class PrismaClient<
     * ```
     */
   get conveyorStation(): Prisma.ConveyorStationDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.weightClass`: Exposes CRUD operations for the **WeightClass** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more WeightClasses
+    * const weightClasses = await prisma.weightClass.findMany()
+    * ```
+    */
+  get weightClass(): Prisma.WeightClassDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -667,7 +682,8 @@ export namespace Prisma {
     SystemLog: 'SystemLog',
     ProcessingLog: 'ProcessingLog',
     Crate: 'Crate',
-    ConveyorStation: 'ConveyorStation'
+    ConveyorStation: 'ConveyorStation',
+    WeightClass: 'WeightClass'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -686,7 +702,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "order" | "device" | "systemLog" | "processingLog" | "crate" | "conveyorStation"
+      modelProps: "order" | "device" | "systemLog" | "processingLog" | "crate" | "conveyorStation" | "weightClass"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1134,6 +1150,80 @@ export namespace Prisma {
           }
         }
       }
+      WeightClass: {
+        payload: Prisma.$WeightClassPayload<ExtArgs>
+        fields: Prisma.WeightClassFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.WeightClassFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WeightClassPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.WeightClassFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WeightClassPayload>
+          }
+          findFirst: {
+            args: Prisma.WeightClassFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WeightClassPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.WeightClassFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WeightClassPayload>
+          }
+          findMany: {
+            args: Prisma.WeightClassFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WeightClassPayload>[]
+          }
+          create: {
+            args: Prisma.WeightClassCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WeightClassPayload>
+          }
+          createMany: {
+            args: Prisma.WeightClassCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.WeightClassCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WeightClassPayload>[]
+          }
+          delete: {
+            args: Prisma.WeightClassDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WeightClassPayload>
+          }
+          update: {
+            args: Prisma.WeightClassUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WeightClassPayload>
+          }
+          deleteMany: {
+            args: Prisma.WeightClassDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.WeightClassUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.WeightClassUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WeightClassPayload>[]
+          }
+          upsert: {
+            args: Prisma.WeightClassUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WeightClassPayload>
+          }
+          aggregate: {
+            args: Prisma.WeightClassAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateWeightClass>
+          }
+          groupBy: {
+            args: Prisma.WeightClassGroupByArgs<ExtArgs>
+            result: $Utils.Optional<WeightClassGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.WeightClassCountArgs<ExtArgs>
+            result: $Utils.Optional<WeightClassCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -1236,6 +1326,7 @@ export namespace Prisma {
     processingLog?: ProcessingLogOmit
     crate?: CrateOmit
     conveyorStation?: ConveyorStationOmit
+    weightClass?: WeightClassOmit
   }
 
   /* Types for Logging */
@@ -1310,6 +1401,36 @@ export namespace Prisma {
    * Count Types
    */
 
+
+  /**
+   * Count Type OrderCountOutputType
+   */
+
+  export type OrderCountOutputType = {
+    crates: number
+  }
+
+  export type OrderCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    crates?: boolean | OrderCountOutputTypeCountCratesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * OrderCountOutputType without action
+   */
+  export type OrderCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OrderCountOutputType
+     */
+    select?: OrderCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * OrderCountOutputType without action
+   */
+  export type OrderCountOutputTypeCountCratesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CrateWhereInput
+  }
 
 
   /**
@@ -1566,6 +1687,8 @@ export namespace Prisma {
     title?: boolean
     startedLabel?: boolean
     createdAt?: boolean
+    crates?: boolean | Order$cratesArgs<ExtArgs>
+    _count?: boolean | OrderCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["order"]>
 
   export type OrderSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -1611,10 +1734,18 @@ export namespace Prisma {
   }
 
   export type OrderOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "company" | "classKey" | "qtyProcessed" | "qtyTarget" | "dueLabel" | "status" | "urgent" | "title" | "startedLabel" | "createdAt", ExtArgs["result"]["order"]>
+  export type OrderInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    crates?: boolean | Order$cratesArgs<ExtArgs>
+    _count?: boolean | OrderCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type OrderIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type OrderIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
 
   export type $OrderPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Order"
-    objects: {}
+    objects: {
+      crates: Prisma.$CratePayload<ExtArgs>[]
+    }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       company: string
@@ -2021,6 +2152,7 @@ export namespace Prisma {
    */
   export interface Prisma__OrderClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    crates<T extends Order$cratesArgs<ExtArgs> = {}>(args?: Subset<T, Order$cratesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CratePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2078,6 +2210,10 @@ export namespace Prisma {
      */
     omit?: OrderOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrderInclude<ExtArgs> | null
+    /**
      * Filter, which Order to fetch.
      */
     where: OrderWhereUniqueInput
@@ -2096,6 +2232,10 @@ export namespace Prisma {
      */
     omit?: OrderOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrderInclude<ExtArgs> | null
+    /**
      * Filter, which Order to fetch.
      */
     where: OrderWhereUniqueInput
@@ -2113,6 +2253,10 @@ export namespace Prisma {
      * Omit specific fields from the Order
      */
     omit?: OrderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrderInclude<ExtArgs> | null
     /**
      * Filter, which Order to fetch.
      */
@@ -2162,6 +2306,10 @@ export namespace Prisma {
      */
     omit?: OrderOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrderInclude<ExtArgs> | null
+    /**
      * Filter, which Order to fetch.
      */
     where?: OrderWhereInput
@@ -2210,6 +2358,10 @@ export namespace Prisma {
      */
     omit?: OrderOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrderInclude<ExtArgs> | null
+    /**
      * Filter, which Orders to fetch.
      */
     where?: OrderWhereInput
@@ -2252,6 +2404,10 @@ export namespace Prisma {
      * Omit specific fields from the Order
      */
     omit?: OrderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrderInclude<ExtArgs> | null
     /**
      * The data needed to create a Order.
      */
@@ -2300,6 +2456,10 @@ export namespace Prisma {
      * Omit specific fields from the Order
      */
     omit?: OrderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrderInclude<ExtArgs> | null
     /**
      * The data needed to update a Order.
      */
@@ -2367,6 +2527,10 @@ export namespace Prisma {
      */
     omit?: OrderOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrderInclude<ExtArgs> | null
+    /**
      * The filter to search for the Order to update in case it exists.
      */
     where: OrderWhereUniqueInput
@@ -2393,6 +2557,10 @@ export namespace Prisma {
      */
     omit?: OrderOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrderInclude<ExtArgs> | null
+    /**
      * Filter which Order to delete.
      */
     where: OrderWhereUniqueInput
@@ -2413,6 +2581,30 @@ export namespace Prisma {
   }
 
   /**
+   * Order.crates
+   */
+  export type Order$cratesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Crate
+     */
+    select?: CrateSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Crate
+     */
+    omit?: CrateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CrateInclude<ExtArgs> | null
+    where?: CrateWhereInput
+    orderBy?: CrateOrderByWithRelationInput | CrateOrderByWithRelationInput[]
+    cursor?: CrateWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CrateScalarFieldEnum | CrateScalarFieldEnum[]
+  }
+
+  /**
    * Order without action
    */
   export type OrderDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2424,6 +2616,10 @@ export namespace Prisma {
      * Omit specific fields from the Order
      */
     omit?: OrderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrderInclude<ExtArgs> | null
   }
 
 
@@ -5834,6 +6030,7 @@ export namespace Prisma {
     status?: boolean
     lastUpdated?: boolean
     stationId?: boolean
+    order?: boolean | OrderDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["crate"]>
 
   export type CrateSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -5846,6 +6043,7 @@ export namespace Prisma {
     status?: boolean
     lastUpdated?: boolean
     stationId?: boolean
+    order?: boolean | OrderDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["crate"]>
 
   export type CrateSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -5858,6 +6056,7 @@ export namespace Prisma {
     status?: boolean
     lastUpdated?: boolean
     stationId?: boolean
+    order?: boolean | OrderDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["crate"]>
 
   export type CrateSelectScalar = {
@@ -5873,10 +6072,21 @@ export namespace Prisma {
   }
 
   export type CrateOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"crateId" | "classKey" | "orderId" | "pineappleCount" | "maxCapacity" | "totalWeightGrams" | "status" | "lastUpdated" | "stationId", ExtArgs["result"]["crate"]>
+  export type CrateInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    order?: boolean | OrderDefaultArgs<ExtArgs>
+  }
+  export type CrateIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    order?: boolean | OrderDefaultArgs<ExtArgs>
+  }
+  export type CrateIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    order?: boolean | OrderDefaultArgs<ExtArgs>
+  }
 
   export type $CratePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Crate"
-    objects: {}
+    objects: {
+      order: Prisma.$OrderPayload<ExtArgs>
+    }
     scalars: $Extensions.GetPayloadResult<{
       crateId: string
       classKey: string
@@ -6281,6 +6491,7 @@ export namespace Prisma {
    */
   export interface Prisma__CrateClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    order<T extends OrderDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OrderDefaultArgs<ExtArgs>>): Prisma__OrderClient<$Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -6336,6 +6547,10 @@ export namespace Prisma {
      */
     omit?: CrateOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CrateInclude<ExtArgs> | null
+    /**
      * Filter, which Crate to fetch.
      */
     where: CrateWhereUniqueInput
@@ -6354,6 +6569,10 @@ export namespace Prisma {
      */
     omit?: CrateOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CrateInclude<ExtArgs> | null
+    /**
      * Filter, which Crate to fetch.
      */
     where: CrateWhereUniqueInput
@@ -6371,6 +6590,10 @@ export namespace Prisma {
      * Omit specific fields from the Crate
      */
     omit?: CrateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CrateInclude<ExtArgs> | null
     /**
      * Filter, which Crate to fetch.
      */
@@ -6420,6 +6643,10 @@ export namespace Prisma {
      */
     omit?: CrateOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CrateInclude<ExtArgs> | null
+    /**
      * Filter, which Crate to fetch.
      */
     where?: CrateWhereInput
@@ -6468,6 +6695,10 @@ export namespace Prisma {
      */
     omit?: CrateOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CrateInclude<ExtArgs> | null
+    /**
      * Filter, which Crates to fetch.
      */
     where?: CrateWhereInput
@@ -6511,6 +6742,10 @@ export namespace Prisma {
      */
     omit?: CrateOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CrateInclude<ExtArgs> | null
+    /**
      * The data needed to create a Crate.
      */
     data: XOR<CrateCreateInput, CrateUncheckedCreateInput>
@@ -6544,6 +6779,10 @@ export namespace Prisma {
      */
     data: CrateCreateManyInput | CrateCreateManyInput[]
     skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CrateIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -6558,6 +6797,10 @@ export namespace Prisma {
      * Omit specific fields from the Crate
      */
     omit?: CrateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CrateInclude<ExtArgs> | null
     /**
      * The data needed to update a Crate.
      */
@@ -6610,6 +6853,10 @@ export namespace Prisma {
      * Limit how many Crates to update.
      */
     limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CrateIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -6624,6 +6871,10 @@ export namespace Prisma {
      * Omit specific fields from the Crate
      */
     omit?: CrateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CrateInclude<ExtArgs> | null
     /**
      * The filter to search for the Crate to update in case it exists.
      */
@@ -6650,6 +6901,10 @@ export namespace Prisma {
      * Omit specific fields from the Crate
      */
     omit?: CrateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CrateInclude<ExtArgs> | null
     /**
      * Filter which Crate to delete.
      */
@@ -6682,6 +6937,10 @@ export namespace Prisma {
      * Omit specific fields from the Crate
      */
     omit?: CrateOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CrateInclude<ExtArgs> | null
   }
 
 
@@ -7758,6 +8017,1030 @@ export namespace Prisma {
 
 
   /**
+   * Model WeightClass
+   */
+
+  export type AggregateWeightClass = {
+    _count: WeightClassCountAggregateOutputType | null
+    _avg: WeightClassAvgAggregateOutputType | null
+    _sum: WeightClassSumAggregateOutputType | null
+    _min: WeightClassMinAggregateOutputType | null
+    _max: WeightClassMaxAggregateOutputType | null
+  }
+
+  export type WeightClassAvgAggregateOutputType = {
+    id: number | null
+    minWeight: number | null
+    maxWeight: number | null
+  }
+
+  export type WeightClassSumAggregateOutputType = {
+    id: number | null
+    minWeight: number | null
+    maxWeight: number | null
+  }
+
+  export type WeightClassMinAggregateOutputType = {
+    id: number | null
+    name: string | null
+    minWeight: number | null
+    maxWeight: number | null
+  }
+
+  export type WeightClassMaxAggregateOutputType = {
+    id: number | null
+    name: string | null
+    minWeight: number | null
+    maxWeight: number | null
+  }
+
+  export type WeightClassCountAggregateOutputType = {
+    id: number
+    name: number
+    minWeight: number
+    maxWeight: number
+    _all: number
+  }
+
+
+  export type WeightClassAvgAggregateInputType = {
+    id?: true
+    minWeight?: true
+    maxWeight?: true
+  }
+
+  export type WeightClassSumAggregateInputType = {
+    id?: true
+    minWeight?: true
+    maxWeight?: true
+  }
+
+  export type WeightClassMinAggregateInputType = {
+    id?: true
+    name?: true
+    minWeight?: true
+    maxWeight?: true
+  }
+
+  export type WeightClassMaxAggregateInputType = {
+    id?: true
+    name?: true
+    minWeight?: true
+    maxWeight?: true
+  }
+
+  export type WeightClassCountAggregateInputType = {
+    id?: true
+    name?: true
+    minWeight?: true
+    maxWeight?: true
+    _all?: true
+  }
+
+  export type WeightClassAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WeightClass to aggregate.
+     */
+    where?: WeightClassWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WeightClasses to fetch.
+     */
+    orderBy?: WeightClassOrderByWithRelationInput | WeightClassOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: WeightClassWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WeightClasses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WeightClasses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned WeightClasses
+    **/
+    _count?: true | WeightClassCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: WeightClassAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: WeightClassSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: WeightClassMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: WeightClassMaxAggregateInputType
+  }
+
+  export type GetWeightClassAggregateType<T extends WeightClassAggregateArgs> = {
+        [P in keyof T & keyof AggregateWeightClass]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateWeightClass[P]>
+      : GetScalarType<T[P], AggregateWeightClass[P]>
+  }
+
+
+
+
+  export type WeightClassGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WeightClassWhereInput
+    orderBy?: WeightClassOrderByWithAggregationInput | WeightClassOrderByWithAggregationInput[]
+    by: WeightClassScalarFieldEnum[] | WeightClassScalarFieldEnum
+    having?: WeightClassScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: WeightClassCountAggregateInputType | true
+    _avg?: WeightClassAvgAggregateInputType
+    _sum?: WeightClassSumAggregateInputType
+    _min?: WeightClassMinAggregateInputType
+    _max?: WeightClassMaxAggregateInputType
+  }
+
+  export type WeightClassGroupByOutputType = {
+    id: number
+    name: string
+    minWeight: number
+    maxWeight: number
+    _count: WeightClassCountAggregateOutputType | null
+    _avg: WeightClassAvgAggregateOutputType | null
+    _sum: WeightClassSumAggregateOutputType | null
+    _min: WeightClassMinAggregateOutputType | null
+    _max: WeightClassMaxAggregateOutputType | null
+  }
+
+  type GetWeightClassGroupByPayload<T extends WeightClassGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<WeightClassGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof WeightClassGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], WeightClassGroupByOutputType[P]>
+            : GetScalarType<T[P], WeightClassGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type WeightClassSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    minWeight?: boolean
+    maxWeight?: boolean
+  }, ExtArgs["result"]["weightClass"]>
+
+  export type WeightClassSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    minWeight?: boolean
+    maxWeight?: boolean
+  }, ExtArgs["result"]["weightClass"]>
+
+  export type WeightClassSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    minWeight?: boolean
+    maxWeight?: boolean
+  }, ExtArgs["result"]["weightClass"]>
+
+  export type WeightClassSelectScalar = {
+    id?: boolean
+    name?: boolean
+    minWeight?: boolean
+    maxWeight?: boolean
+  }
+
+  export type WeightClassOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "minWeight" | "maxWeight", ExtArgs["result"]["weightClass"]>
+
+  export type $WeightClassPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "WeightClass"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      name: string
+      minWeight: number
+      maxWeight: number
+    }, ExtArgs["result"]["weightClass"]>
+    composites: {}
+  }
+
+  type WeightClassGetPayload<S extends boolean | null | undefined | WeightClassDefaultArgs> = $Result.GetResult<Prisma.$WeightClassPayload, S>
+
+  type WeightClassCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<WeightClassFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: WeightClassCountAggregateInputType | true
+    }
+
+  export interface WeightClassDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['WeightClass'], meta: { name: 'WeightClass' } }
+    /**
+     * Find zero or one WeightClass that matches the filter.
+     * @param {WeightClassFindUniqueArgs} args - Arguments to find a WeightClass
+     * @example
+     * // Get one WeightClass
+     * const weightClass = await prisma.weightClass.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends WeightClassFindUniqueArgs>(args: SelectSubset<T, WeightClassFindUniqueArgs<ExtArgs>>): Prisma__WeightClassClient<$Result.GetResult<Prisma.$WeightClassPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one WeightClass that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {WeightClassFindUniqueOrThrowArgs} args - Arguments to find a WeightClass
+     * @example
+     * // Get one WeightClass
+     * const weightClass = await prisma.weightClass.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends WeightClassFindUniqueOrThrowArgs>(args: SelectSubset<T, WeightClassFindUniqueOrThrowArgs<ExtArgs>>): Prisma__WeightClassClient<$Result.GetResult<Prisma.$WeightClassPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WeightClass that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WeightClassFindFirstArgs} args - Arguments to find a WeightClass
+     * @example
+     * // Get one WeightClass
+     * const weightClass = await prisma.weightClass.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends WeightClassFindFirstArgs>(args?: SelectSubset<T, WeightClassFindFirstArgs<ExtArgs>>): Prisma__WeightClassClient<$Result.GetResult<Prisma.$WeightClassPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WeightClass that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WeightClassFindFirstOrThrowArgs} args - Arguments to find a WeightClass
+     * @example
+     * // Get one WeightClass
+     * const weightClass = await prisma.weightClass.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends WeightClassFindFirstOrThrowArgs>(args?: SelectSubset<T, WeightClassFindFirstOrThrowArgs<ExtArgs>>): Prisma__WeightClassClient<$Result.GetResult<Prisma.$WeightClassPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more WeightClasses that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WeightClassFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all WeightClasses
+     * const weightClasses = await prisma.weightClass.findMany()
+     * 
+     * // Get first 10 WeightClasses
+     * const weightClasses = await prisma.weightClass.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const weightClassWithIdOnly = await prisma.weightClass.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends WeightClassFindManyArgs>(args?: SelectSubset<T, WeightClassFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WeightClassPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a WeightClass.
+     * @param {WeightClassCreateArgs} args - Arguments to create a WeightClass.
+     * @example
+     * // Create one WeightClass
+     * const WeightClass = await prisma.weightClass.create({
+     *   data: {
+     *     // ... data to create a WeightClass
+     *   }
+     * })
+     * 
+     */
+    create<T extends WeightClassCreateArgs>(args: SelectSubset<T, WeightClassCreateArgs<ExtArgs>>): Prisma__WeightClassClient<$Result.GetResult<Prisma.$WeightClassPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many WeightClasses.
+     * @param {WeightClassCreateManyArgs} args - Arguments to create many WeightClasses.
+     * @example
+     * // Create many WeightClasses
+     * const weightClass = await prisma.weightClass.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends WeightClassCreateManyArgs>(args?: SelectSubset<T, WeightClassCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many WeightClasses and returns the data saved in the database.
+     * @param {WeightClassCreateManyAndReturnArgs} args - Arguments to create many WeightClasses.
+     * @example
+     * // Create many WeightClasses
+     * const weightClass = await prisma.weightClass.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many WeightClasses and only return the `id`
+     * const weightClassWithIdOnly = await prisma.weightClass.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends WeightClassCreateManyAndReturnArgs>(args?: SelectSubset<T, WeightClassCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WeightClassPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a WeightClass.
+     * @param {WeightClassDeleteArgs} args - Arguments to delete one WeightClass.
+     * @example
+     * // Delete one WeightClass
+     * const WeightClass = await prisma.weightClass.delete({
+     *   where: {
+     *     // ... filter to delete one WeightClass
+     *   }
+     * })
+     * 
+     */
+    delete<T extends WeightClassDeleteArgs>(args: SelectSubset<T, WeightClassDeleteArgs<ExtArgs>>): Prisma__WeightClassClient<$Result.GetResult<Prisma.$WeightClassPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one WeightClass.
+     * @param {WeightClassUpdateArgs} args - Arguments to update one WeightClass.
+     * @example
+     * // Update one WeightClass
+     * const weightClass = await prisma.weightClass.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends WeightClassUpdateArgs>(args: SelectSubset<T, WeightClassUpdateArgs<ExtArgs>>): Prisma__WeightClassClient<$Result.GetResult<Prisma.$WeightClassPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more WeightClasses.
+     * @param {WeightClassDeleteManyArgs} args - Arguments to filter WeightClasses to delete.
+     * @example
+     * // Delete a few WeightClasses
+     * const { count } = await prisma.weightClass.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends WeightClassDeleteManyArgs>(args?: SelectSubset<T, WeightClassDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WeightClasses.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WeightClassUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many WeightClasses
+     * const weightClass = await prisma.weightClass.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends WeightClassUpdateManyArgs>(args: SelectSubset<T, WeightClassUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WeightClasses and returns the data updated in the database.
+     * @param {WeightClassUpdateManyAndReturnArgs} args - Arguments to update many WeightClasses.
+     * @example
+     * // Update many WeightClasses
+     * const weightClass = await prisma.weightClass.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more WeightClasses and only return the `id`
+     * const weightClassWithIdOnly = await prisma.weightClass.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends WeightClassUpdateManyAndReturnArgs>(args: SelectSubset<T, WeightClassUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WeightClassPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one WeightClass.
+     * @param {WeightClassUpsertArgs} args - Arguments to update or create a WeightClass.
+     * @example
+     * // Update or create a WeightClass
+     * const weightClass = await prisma.weightClass.upsert({
+     *   create: {
+     *     // ... data to create a WeightClass
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the WeightClass we want to update
+     *   }
+     * })
+     */
+    upsert<T extends WeightClassUpsertArgs>(args: SelectSubset<T, WeightClassUpsertArgs<ExtArgs>>): Prisma__WeightClassClient<$Result.GetResult<Prisma.$WeightClassPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of WeightClasses.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WeightClassCountArgs} args - Arguments to filter WeightClasses to count.
+     * @example
+     * // Count the number of WeightClasses
+     * const count = await prisma.weightClass.count({
+     *   where: {
+     *     // ... the filter for the WeightClasses we want to count
+     *   }
+     * })
+    **/
+    count<T extends WeightClassCountArgs>(
+      args?: Subset<T, WeightClassCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], WeightClassCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a WeightClass.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WeightClassAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends WeightClassAggregateArgs>(args: Subset<T, WeightClassAggregateArgs>): Prisma.PrismaPromise<GetWeightClassAggregateType<T>>
+
+    /**
+     * Group by WeightClass.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WeightClassGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends WeightClassGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: WeightClassGroupByArgs['orderBy'] }
+        : { orderBy?: WeightClassGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, WeightClassGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetWeightClassGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the WeightClass model
+   */
+  readonly fields: WeightClassFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for WeightClass.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__WeightClassClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the WeightClass model
+   */
+  interface WeightClassFieldRefs {
+    readonly id: FieldRef<"WeightClass", 'Int'>
+    readonly name: FieldRef<"WeightClass", 'String'>
+    readonly minWeight: FieldRef<"WeightClass", 'Int'>
+    readonly maxWeight: FieldRef<"WeightClass", 'Int'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * WeightClass findUnique
+   */
+  export type WeightClassFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WeightClass
+     */
+    select?: WeightClassSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WeightClass
+     */
+    omit?: WeightClassOmit<ExtArgs> | null
+    /**
+     * Filter, which WeightClass to fetch.
+     */
+    where: WeightClassWhereUniqueInput
+  }
+
+  /**
+   * WeightClass findUniqueOrThrow
+   */
+  export type WeightClassFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WeightClass
+     */
+    select?: WeightClassSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WeightClass
+     */
+    omit?: WeightClassOmit<ExtArgs> | null
+    /**
+     * Filter, which WeightClass to fetch.
+     */
+    where: WeightClassWhereUniqueInput
+  }
+
+  /**
+   * WeightClass findFirst
+   */
+  export type WeightClassFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WeightClass
+     */
+    select?: WeightClassSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WeightClass
+     */
+    omit?: WeightClassOmit<ExtArgs> | null
+    /**
+     * Filter, which WeightClass to fetch.
+     */
+    where?: WeightClassWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WeightClasses to fetch.
+     */
+    orderBy?: WeightClassOrderByWithRelationInput | WeightClassOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WeightClasses.
+     */
+    cursor?: WeightClassWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WeightClasses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WeightClasses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WeightClasses.
+     */
+    distinct?: WeightClassScalarFieldEnum | WeightClassScalarFieldEnum[]
+  }
+
+  /**
+   * WeightClass findFirstOrThrow
+   */
+  export type WeightClassFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WeightClass
+     */
+    select?: WeightClassSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WeightClass
+     */
+    omit?: WeightClassOmit<ExtArgs> | null
+    /**
+     * Filter, which WeightClass to fetch.
+     */
+    where?: WeightClassWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WeightClasses to fetch.
+     */
+    orderBy?: WeightClassOrderByWithRelationInput | WeightClassOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WeightClasses.
+     */
+    cursor?: WeightClassWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WeightClasses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WeightClasses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WeightClasses.
+     */
+    distinct?: WeightClassScalarFieldEnum | WeightClassScalarFieldEnum[]
+  }
+
+  /**
+   * WeightClass findMany
+   */
+  export type WeightClassFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WeightClass
+     */
+    select?: WeightClassSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WeightClass
+     */
+    omit?: WeightClassOmit<ExtArgs> | null
+    /**
+     * Filter, which WeightClasses to fetch.
+     */
+    where?: WeightClassWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WeightClasses to fetch.
+     */
+    orderBy?: WeightClassOrderByWithRelationInput | WeightClassOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing WeightClasses.
+     */
+    cursor?: WeightClassWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WeightClasses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WeightClasses.
+     */
+    skip?: number
+    distinct?: WeightClassScalarFieldEnum | WeightClassScalarFieldEnum[]
+  }
+
+  /**
+   * WeightClass create
+   */
+  export type WeightClassCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WeightClass
+     */
+    select?: WeightClassSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WeightClass
+     */
+    omit?: WeightClassOmit<ExtArgs> | null
+    /**
+     * The data needed to create a WeightClass.
+     */
+    data: XOR<WeightClassCreateInput, WeightClassUncheckedCreateInput>
+  }
+
+  /**
+   * WeightClass createMany
+   */
+  export type WeightClassCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many WeightClasses.
+     */
+    data: WeightClassCreateManyInput | WeightClassCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * WeightClass createManyAndReturn
+   */
+  export type WeightClassCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WeightClass
+     */
+    select?: WeightClassSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WeightClass
+     */
+    omit?: WeightClassOmit<ExtArgs> | null
+    /**
+     * The data used to create many WeightClasses.
+     */
+    data: WeightClassCreateManyInput | WeightClassCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * WeightClass update
+   */
+  export type WeightClassUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WeightClass
+     */
+    select?: WeightClassSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WeightClass
+     */
+    omit?: WeightClassOmit<ExtArgs> | null
+    /**
+     * The data needed to update a WeightClass.
+     */
+    data: XOR<WeightClassUpdateInput, WeightClassUncheckedUpdateInput>
+    /**
+     * Choose, which WeightClass to update.
+     */
+    where: WeightClassWhereUniqueInput
+  }
+
+  /**
+   * WeightClass updateMany
+   */
+  export type WeightClassUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update WeightClasses.
+     */
+    data: XOR<WeightClassUpdateManyMutationInput, WeightClassUncheckedUpdateManyInput>
+    /**
+     * Filter which WeightClasses to update
+     */
+    where?: WeightClassWhereInput
+    /**
+     * Limit how many WeightClasses to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * WeightClass updateManyAndReturn
+   */
+  export type WeightClassUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WeightClass
+     */
+    select?: WeightClassSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WeightClass
+     */
+    omit?: WeightClassOmit<ExtArgs> | null
+    /**
+     * The data used to update WeightClasses.
+     */
+    data: XOR<WeightClassUpdateManyMutationInput, WeightClassUncheckedUpdateManyInput>
+    /**
+     * Filter which WeightClasses to update
+     */
+    where?: WeightClassWhereInput
+    /**
+     * Limit how many WeightClasses to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * WeightClass upsert
+   */
+  export type WeightClassUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WeightClass
+     */
+    select?: WeightClassSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WeightClass
+     */
+    omit?: WeightClassOmit<ExtArgs> | null
+    /**
+     * The filter to search for the WeightClass to update in case it exists.
+     */
+    where: WeightClassWhereUniqueInput
+    /**
+     * In case the WeightClass found by the `where` argument doesn't exist, create a new WeightClass with this data.
+     */
+    create: XOR<WeightClassCreateInput, WeightClassUncheckedCreateInput>
+    /**
+     * In case the WeightClass was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<WeightClassUpdateInput, WeightClassUncheckedUpdateInput>
+  }
+
+  /**
+   * WeightClass delete
+   */
+  export type WeightClassDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WeightClass
+     */
+    select?: WeightClassSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WeightClass
+     */
+    omit?: WeightClassOmit<ExtArgs> | null
+    /**
+     * Filter which WeightClass to delete.
+     */
+    where: WeightClassWhereUniqueInput
+  }
+
+  /**
+   * WeightClass deleteMany
+   */
+  export type WeightClassDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WeightClasses to delete
+     */
+    where?: WeightClassWhereInput
+    /**
+     * Limit how many WeightClasses to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * WeightClass without action
+   */
+  export type WeightClassDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WeightClass
+     */
+    select?: WeightClassSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WeightClass
+     */
+    omit?: WeightClassOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -7854,6 +9137,16 @@ export namespace Prisma {
   };
 
   export type ConveyorStationScalarFieldEnum = (typeof ConveyorStationScalarFieldEnum)[keyof typeof ConveyorStationScalarFieldEnum]
+
+
+  export const WeightClassScalarFieldEnum: {
+    id: 'id',
+    name: 'name',
+    minWeight: 'minWeight',
+    maxWeight: 'maxWeight'
+  };
+
+  export type WeightClassScalarFieldEnum = (typeof WeightClassScalarFieldEnum)[keyof typeof WeightClassScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -7980,6 +9273,7 @@ export namespace Prisma {
     title?: StringNullableFilter<"Order"> | string | null
     startedLabel?: StringNullableFilter<"Order"> | string | null
     createdAt?: DateTimeFilter<"Order"> | Date | string
+    crates?: CrateListRelationFilter
   }
 
   export type OrderOrderByWithRelationInput = {
@@ -7994,6 +9288,7 @@ export namespace Prisma {
     title?: SortOrderInput | SortOrder
     startedLabel?: SortOrderInput | SortOrder
     createdAt?: SortOrder
+    crates?: CrateOrderByRelationAggregateInput
   }
 
   export type OrderWhereUniqueInput = Prisma.AtLeast<{
@@ -8011,6 +9306,7 @@ export namespace Prisma {
     title?: StringNullableFilter<"Order"> | string | null
     startedLabel?: StringNullableFilter<"Order"> | string | null
     createdAt?: DateTimeFilter<"Order"> | Date | string
+    crates?: CrateListRelationFilter
   }, "id">
 
   export type OrderOrderByWithAggregationInput = {
@@ -8254,6 +9550,7 @@ export namespace Prisma {
     status?: StringFilter<"Crate"> | string
     lastUpdated?: StringFilter<"Crate"> | string
     stationId?: StringFilter<"Crate"> | string
+    order?: XOR<OrderScalarRelationFilter, OrderWhereInput>
   }
 
   export type CrateOrderByWithRelationInput = {
@@ -8266,6 +9563,7 @@ export namespace Prisma {
     status?: SortOrder
     lastUpdated?: SortOrder
     stationId?: SortOrder
+    order?: OrderOrderByWithRelationInput
   }
 
   export type CrateWhereUniqueInput = Prisma.AtLeast<{
@@ -8281,6 +9579,7 @@ export namespace Prisma {
     status?: StringFilter<"Crate"> | string
     lastUpdated?: StringFilter<"Crate"> | string
     stationId?: StringFilter<"Crate"> | string
+    order?: XOR<OrderScalarRelationFilter, OrderWhereInput>
   }, "crateId">
 
   export type CrateOrderByWithAggregationInput = {
@@ -8384,6 +9683,55 @@ export namespace Prisma {
     sensorHealth?: StringWithAggregatesFilter<"ConveyorStation"> | string
   }
 
+  export type WeightClassWhereInput = {
+    AND?: WeightClassWhereInput | WeightClassWhereInput[]
+    OR?: WeightClassWhereInput[]
+    NOT?: WeightClassWhereInput | WeightClassWhereInput[]
+    id?: IntFilter<"WeightClass"> | number
+    name?: StringFilter<"WeightClass"> | string
+    minWeight?: IntFilter<"WeightClass"> | number
+    maxWeight?: IntFilter<"WeightClass"> | number
+  }
+
+  export type WeightClassOrderByWithRelationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    minWeight?: SortOrder
+    maxWeight?: SortOrder
+  }
+
+  export type WeightClassWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    AND?: WeightClassWhereInput | WeightClassWhereInput[]
+    OR?: WeightClassWhereInput[]
+    NOT?: WeightClassWhereInput | WeightClassWhereInput[]
+    name?: StringFilter<"WeightClass"> | string
+    minWeight?: IntFilter<"WeightClass"> | number
+    maxWeight?: IntFilter<"WeightClass"> | number
+  }, "id">
+
+  export type WeightClassOrderByWithAggregationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    minWeight?: SortOrder
+    maxWeight?: SortOrder
+    _count?: WeightClassCountOrderByAggregateInput
+    _avg?: WeightClassAvgOrderByAggregateInput
+    _max?: WeightClassMaxOrderByAggregateInput
+    _min?: WeightClassMinOrderByAggregateInput
+    _sum?: WeightClassSumOrderByAggregateInput
+  }
+
+  export type WeightClassScalarWhereWithAggregatesInput = {
+    AND?: WeightClassScalarWhereWithAggregatesInput | WeightClassScalarWhereWithAggregatesInput[]
+    OR?: WeightClassScalarWhereWithAggregatesInput[]
+    NOT?: WeightClassScalarWhereWithAggregatesInput | WeightClassScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"WeightClass"> | number
+    name?: StringWithAggregatesFilter<"WeightClass"> | string
+    minWeight?: IntWithAggregatesFilter<"WeightClass"> | number
+    maxWeight?: IntWithAggregatesFilter<"WeightClass"> | number
+  }
+
   export type OrderCreateInput = {
     id: string
     company: string
@@ -8396,6 +9744,7 @@ export namespace Prisma {
     title?: string | null
     startedLabel?: string | null
     createdAt?: Date | string
+    crates?: CrateCreateNestedManyWithoutOrderInput
   }
 
   export type OrderUncheckedCreateInput = {
@@ -8410,6 +9759,7 @@ export namespace Prisma {
     title?: string | null
     startedLabel?: string | null
     createdAt?: Date | string
+    crates?: CrateUncheckedCreateNestedManyWithoutOrderInput
   }
 
   export type OrderUpdateInput = {
@@ -8424,6 +9774,7 @@ export namespace Prisma {
     title?: NullableStringFieldUpdateOperationsInput | string | null
     startedLabel?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    crates?: CrateUpdateManyWithoutOrderNestedInput
   }
 
   export type OrderUncheckedUpdateInput = {
@@ -8438,6 +9789,7 @@ export namespace Prisma {
     title?: NullableStringFieldUpdateOperationsInput | string | null
     startedLabel?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    crates?: CrateUncheckedUpdateManyWithoutOrderNestedInput
   }
 
   export type OrderCreateManyInput = {
@@ -8695,13 +10047,13 @@ export namespace Prisma {
   export type CrateCreateInput = {
     crateId: string
     classKey: string
-    orderId: string
     pineappleCount?: number
     maxCapacity?: number
     totalWeightGrams?: number
     status?: string
     lastUpdated: string
     stationId: string
+    order: OrderCreateNestedOneWithoutCratesInput
   }
 
   export type CrateUncheckedCreateInput = {
@@ -8719,13 +10071,13 @@ export namespace Prisma {
   export type CrateUpdateInput = {
     crateId?: StringFieldUpdateOperationsInput | string
     classKey?: StringFieldUpdateOperationsInput | string
-    orderId?: StringFieldUpdateOperationsInput | string
     pineappleCount?: IntFieldUpdateOperationsInput | number
     maxCapacity?: IntFieldUpdateOperationsInput | number
     totalWeightGrams?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     lastUpdated?: StringFieldUpdateOperationsInput | string
     stationId?: StringFieldUpdateOperationsInput | string
+    order?: OrderUpdateOneRequiredWithoutCratesNestedInput
   }
 
   export type CrateUncheckedUpdateInput = {
@@ -8755,7 +10107,6 @@ export namespace Prisma {
   export type CrateUpdateManyMutationInput = {
     crateId?: StringFieldUpdateOperationsInput | string
     classKey?: StringFieldUpdateOperationsInput | string
-    orderId?: StringFieldUpdateOperationsInput | string
     pineappleCount?: IntFieldUpdateOperationsInput | number
     maxCapacity?: IntFieldUpdateOperationsInput | number
     totalWeightGrams?: IntFieldUpdateOperationsInput | number
@@ -8853,6 +10204,52 @@ export namespace Prisma {
     sensorHealth?: StringFieldUpdateOperationsInput | string
   }
 
+  export type WeightClassCreateInput = {
+    name: string
+    minWeight: number
+    maxWeight: number
+  }
+
+  export type WeightClassUncheckedCreateInput = {
+    id?: number
+    name: string
+    minWeight: number
+    maxWeight: number
+  }
+
+  export type WeightClassUpdateInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    minWeight?: IntFieldUpdateOperationsInput | number
+    maxWeight?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type WeightClassUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    minWeight?: IntFieldUpdateOperationsInput | number
+    maxWeight?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type WeightClassCreateManyInput = {
+    id?: number
+    name: string
+    minWeight: number
+    maxWeight: number
+  }
+
+  export type WeightClassUpdateManyMutationInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    minWeight?: IntFieldUpdateOperationsInput | number
+    maxWeight?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type WeightClassUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    name?: StringFieldUpdateOperationsInput | string
+    minWeight?: IntFieldUpdateOperationsInput | number
+    maxWeight?: IntFieldUpdateOperationsInput | number
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -8910,9 +10307,19 @@ export namespace Prisma {
     not?: NestedDateTimeFilter<$PrismaModel> | Date | string
   }
 
+  export type CrateListRelationFilter = {
+    every?: CrateWhereInput
+    some?: CrateWhereInput
+    none?: CrateWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
+  }
+
+  export type CrateOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type OrderCountOrderByAggregateInput = {
@@ -9184,6 +10591,11 @@ export namespace Prisma {
     measuredWeight?: SortOrder
   }
 
+  export type OrderScalarRelationFilter = {
+    is?: OrderWhereInput
+    isNot?: OrderWhereInput
+  }
+
   export type CrateCountOrderByAggregateInput = {
     crateId?: SortOrder
     classKey?: SortOrder
@@ -9302,6 +10714,53 @@ export namespace Prisma {
     _max?: NestedIntNullableFilter<$PrismaModel>
   }
 
+  export type WeightClassCountOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    minWeight?: SortOrder
+    maxWeight?: SortOrder
+  }
+
+  export type WeightClassAvgOrderByAggregateInput = {
+    id?: SortOrder
+    minWeight?: SortOrder
+    maxWeight?: SortOrder
+  }
+
+  export type WeightClassMaxOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    minWeight?: SortOrder
+    maxWeight?: SortOrder
+  }
+
+  export type WeightClassMinOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    minWeight?: SortOrder
+    maxWeight?: SortOrder
+  }
+
+  export type WeightClassSumOrderByAggregateInput = {
+    id?: SortOrder
+    minWeight?: SortOrder
+    maxWeight?: SortOrder
+  }
+
+  export type CrateCreateNestedManyWithoutOrderInput = {
+    create?: XOR<CrateCreateWithoutOrderInput, CrateUncheckedCreateWithoutOrderInput> | CrateCreateWithoutOrderInput[] | CrateUncheckedCreateWithoutOrderInput[]
+    connectOrCreate?: CrateCreateOrConnectWithoutOrderInput | CrateCreateOrConnectWithoutOrderInput[]
+    createMany?: CrateCreateManyOrderInputEnvelope
+    connect?: CrateWhereUniqueInput | CrateWhereUniqueInput[]
+  }
+
+  export type CrateUncheckedCreateNestedManyWithoutOrderInput = {
+    create?: XOR<CrateCreateWithoutOrderInput, CrateUncheckedCreateWithoutOrderInput> | CrateCreateWithoutOrderInput[] | CrateUncheckedCreateWithoutOrderInput[]
+    connectOrCreate?: CrateCreateOrConnectWithoutOrderInput | CrateCreateOrConnectWithoutOrderInput[]
+    createMany?: CrateCreateManyOrderInputEnvelope
+    connect?: CrateWhereUniqueInput | CrateWhereUniqueInput[]
+  }
+
   export type StringFieldUpdateOperationsInput = {
     set?: string
   }
@@ -9326,12 +10785,54 @@ export namespace Prisma {
     set?: Date | string
   }
 
+  export type CrateUpdateManyWithoutOrderNestedInput = {
+    create?: XOR<CrateCreateWithoutOrderInput, CrateUncheckedCreateWithoutOrderInput> | CrateCreateWithoutOrderInput[] | CrateUncheckedCreateWithoutOrderInput[]
+    connectOrCreate?: CrateCreateOrConnectWithoutOrderInput | CrateCreateOrConnectWithoutOrderInput[]
+    upsert?: CrateUpsertWithWhereUniqueWithoutOrderInput | CrateUpsertWithWhereUniqueWithoutOrderInput[]
+    createMany?: CrateCreateManyOrderInputEnvelope
+    set?: CrateWhereUniqueInput | CrateWhereUniqueInput[]
+    disconnect?: CrateWhereUniqueInput | CrateWhereUniqueInput[]
+    delete?: CrateWhereUniqueInput | CrateWhereUniqueInput[]
+    connect?: CrateWhereUniqueInput | CrateWhereUniqueInput[]
+    update?: CrateUpdateWithWhereUniqueWithoutOrderInput | CrateUpdateWithWhereUniqueWithoutOrderInput[]
+    updateMany?: CrateUpdateManyWithWhereWithoutOrderInput | CrateUpdateManyWithWhereWithoutOrderInput[]
+    deleteMany?: CrateScalarWhereInput | CrateScalarWhereInput[]
+  }
+
+  export type CrateUncheckedUpdateManyWithoutOrderNestedInput = {
+    create?: XOR<CrateCreateWithoutOrderInput, CrateUncheckedCreateWithoutOrderInput> | CrateCreateWithoutOrderInput[] | CrateUncheckedCreateWithoutOrderInput[]
+    connectOrCreate?: CrateCreateOrConnectWithoutOrderInput | CrateCreateOrConnectWithoutOrderInput[]
+    upsert?: CrateUpsertWithWhereUniqueWithoutOrderInput | CrateUpsertWithWhereUniqueWithoutOrderInput[]
+    createMany?: CrateCreateManyOrderInputEnvelope
+    set?: CrateWhereUniqueInput | CrateWhereUniqueInput[]
+    disconnect?: CrateWhereUniqueInput | CrateWhereUniqueInput[]
+    delete?: CrateWhereUniqueInput | CrateWhereUniqueInput[]
+    connect?: CrateWhereUniqueInput | CrateWhereUniqueInput[]
+    update?: CrateUpdateWithWhereUniqueWithoutOrderInput | CrateUpdateWithWhereUniqueWithoutOrderInput[]
+    updateMany?: CrateUpdateManyWithWhereWithoutOrderInput | CrateUpdateManyWithWhereWithoutOrderInput[]
+    deleteMany?: CrateScalarWhereInput | CrateScalarWhereInput[]
+  }
+
   export type BigIntFieldUpdateOperationsInput = {
     set?: bigint | number
     increment?: bigint | number
     decrement?: bigint | number
     multiply?: bigint | number
     divide?: bigint | number
+  }
+
+  export type OrderCreateNestedOneWithoutCratesInput = {
+    create?: XOR<OrderCreateWithoutCratesInput, OrderUncheckedCreateWithoutCratesInput>
+    connectOrCreate?: OrderCreateOrConnectWithoutCratesInput
+    connect?: OrderWhereUniqueInput
+  }
+
+  export type OrderUpdateOneRequiredWithoutCratesNestedInput = {
+    create?: XOR<OrderCreateWithoutCratesInput, OrderUncheckedCreateWithoutCratesInput>
+    connectOrCreate?: OrderCreateOrConnectWithoutCratesInput
+    upsert?: OrderUpsertWithoutCratesInput
+    connect?: OrderWhereUniqueInput
+    update?: XOR<XOR<OrderUpdateToOneWithWhereWithoutCratesInput, OrderUpdateWithoutCratesInput>, OrderUncheckedUpdateWithoutCratesInput>
   }
 
   export type NullableIntFieldUpdateOperationsInput = {
@@ -9543,6 +11044,185 @@ export namespace Prisma {
     gt?: number | FloatFieldRefInput<$PrismaModel>
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type CrateCreateWithoutOrderInput = {
+    crateId: string
+    classKey: string
+    pineappleCount?: number
+    maxCapacity?: number
+    totalWeightGrams?: number
+    status?: string
+    lastUpdated: string
+    stationId: string
+  }
+
+  export type CrateUncheckedCreateWithoutOrderInput = {
+    crateId: string
+    classKey: string
+    pineappleCount?: number
+    maxCapacity?: number
+    totalWeightGrams?: number
+    status?: string
+    lastUpdated: string
+    stationId: string
+  }
+
+  export type CrateCreateOrConnectWithoutOrderInput = {
+    where: CrateWhereUniqueInput
+    create: XOR<CrateCreateWithoutOrderInput, CrateUncheckedCreateWithoutOrderInput>
+  }
+
+  export type CrateCreateManyOrderInputEnvelope = {
+    data: CrateCreateManyOrderInput | CrateCreateManyOrderInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type CrateUpsertWithWhereUniqueWithoutOrderInput = {
+    where: CrateWhereUniqueInput
+    update: XOR<CrateUpdateWithoutOrderInput, CrateUncheckedUpdateWithoutOrderInput>
+    create: XOR<CrateCreateWithoutOrderInput, CrateUncheckedCreateWithoutOrderInput>
+  }
+
+  export type CrateUpdateWithWhereUniqueWithoutOrderInput = {
+    where: CrateWhereUniqueInput
+    data: XOR<CrateUpdateWithoutOrderInput, CrateUncheckedUpdateWithoutOrderInput>
+  }
+
+  export type CrateUpdateManyWithWhereWithoutOrderInput = {
+    where: CrateScalarWhereInput
+    data: XOR<CrateUpdateManyMutationInput, CrateUncheckedUpdateManyWithoutOrderInput>
+  }
+
+  export type CrateScalarWhereInput = {
+    AND?: CrateScalarWhereInput | CrateScalarWhereInput[]
+    OR?: CrateScalarWhereInput[]
+    NOT?: CrateScalarWhereInput | CrateScalarWhereInput[]
+    crateId?: StringFilter<"Crate"> | string
+    classKey?: StringFilter<"Crate"> | string
+    orderId?: StringFilter<"Crate"> | string
+    pineappleCount?: IntFilter<"Crate"> | number
+    maxCapacity?: IntFilter<"Crate"> | number
+    totalWeightGrams?: IntFilter<"Crate"> | number
+    status?: StringFilter<"Crate"> | string
+    lastUpdated?: StringFilter<"Crate"> | string
+    stationId?: StringFilter<"Crate"> | string
+  }
+
+  export type OrderCreateWithoutCratesInput = {
+    id: string
+    company: string
+    classKey: string
+    qtyProcessed?: number
+    qtyTarget: number
+    dueLabel: string
+    status?: string
+    urgent?: boolean
+    title?: string | null
+    startedLabel?: string | null
+    createdAt?: Date | string
+  }
+
+  export type OrderUncheckedCreateWithoutCratesInput = {
+    id: string
+    company: string
+    classKey: string
+    qtyProcessed?: number
+    qtyTarget: number
+    dueLabel: string
+    status?: string
+    urgent?: boolean
+    title?: string | null
+    startedLabel?: string | null
+    createdAt?: Date | string
+  }
+
+  export type OrderCreateOrConnectWithoutCratesInput = {
+    where: OrderWhereUniqueInput
+    create: XOR<OrderCreateWithoutCratesInput, OrderUncheckedCreateWithoutCratesInput>
+  }
+
+  export type OrderUpsertWithoutCratesInput = {
+    update: XOR<OrderUpdateWithoutCratesInput, OrderUncheckedUpdateWithoutCratesInput>
+    create: XOR<OrderCreateWithoutCratesInput, OrderUncheckedCreateWithoutCratesInput>
+    where?: OrderWhereInput
+  }
+
+  export type OrderUpdateToOneWithWhereWithoutCratesInput = {
+    where?: OrderWhereInput
+    data: XOR<OrderUpdateWithoutCratesInput, OrderUncheckedUpdateWithoutCratesInput>
+  }
+
+  export type OrderUpdateWithoutCratesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    company?: StringFieldUpdateOperationsInput | string
+    classKey?: StringFieldUpdateOperationsInput | string
+    qtyProcessed?: IntFieldUpdateOperationsInput | number
+    qtyTarget?: IntFieldUpdateOperationsInput | number
+    dueLabel?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    urgent?: BoolFieldUpdateOperationsInput | boolean
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    startedLabel?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OrderUncheckedUpdateWithoutCratesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    company?: StringFieldUpdateOperationsInput | string
+    classKey?: StringFieldUpdateOperationsInput | string
+    qtyProcessed?: IntFieldUpdateOperationsInput | number
+    qtyTarget?: IntFieldUpdateOperationsInput | number
+    dueLabel?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    urgent?: BoolFieldUpdateOperationsInput | boolean
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    startedLabel?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type CrateCreateManyOrderInput = {
+    crateId: string
+    classKey: string
+    pineappleCount?: number
+    maxCapacity?: number
+    totalWeightGrams?: number
+    status?: string
+    lastUpdated: string
+    stationId: string
+  }
+
+  export type CrateUpdateWithoutOrderInput = {
+    crateId?: StringFieldUpdateOperationsInput | string
+    classKey?: StringFieldUpdateOperationsInput | string
+    pineappleCount?: IntFieldUpdateOperationsInput | number
+    maxCapacity?: IntFieldUpdateOperationsInput | number
+    totalWeightGrams?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    lastUpdated?: StringFieldUpdateOperationsInput | string
+    stationId?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type CrateUncheckedUpdateWithoutOrderInput = {
+    crateId?: StringFieldUpdateOperationsInput | string
+    classKey?: StringFieldUpdateOperationsInput | string
+    pineappleCount?: IntFieldUpdateOperationsInput | number
+    maxCapacity?: IntFieldUpdateOperationsInput | number
+    totalWeightGrams?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    lastUpdated?: StringFieldUpdateOperationsInput | string
+    stationId?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type CrateUncheckedUpdateManyWithoutOrderInput = {
+    crateId?: StringFieldUpdateOperationsInput | string
+    classKey?: StringFieldUpdateOperationsInput | string
+    pineappleCount?: IntFieldUpdateOperationsInput | number
+    maxCapacity?: IntFieldUpdateOperationsInput | number
+    totalWeightGrams?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    lastUpdated?: StringFieldUpdateOperationsInput | string
+    stationId?: StringFieldUpdateOperationsInput | string
   }
 
 

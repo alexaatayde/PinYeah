@@ -1,15 +1,24 @@
 import { Router } from "express";
+import prisma from "../lib/prisma.js";
 
 const router = Router();
 
-const CLASS_DEFINITIONS = [
-  { id: 1, name: "Class A", classKey: "A", mateWeight: "300g", mangoWeight: "200g" },
-  { id: 2, name: "Class B", classKey: "B", mateWeight: "250g", mangoWeight: "350g" },
-];
-
 // GET /api/classes
-router.get("/", (_req, res) => {
-  res.json(CLASS_DEFINITIONS);
+router.get("/", async (_req, res) => {
+  const classes = await prisma.weightClass.findMany({
+    orderBy: { id: "asc" },
+  });
+
+  const result = classes.map((c) => ({
+    id: c.id,
+    name: c.name,
+    classKey: c.name,
+    minWeight: c.minWeight,
+    maxWeight: c.maxWeight,
+    rangeLabel: `${c.minWeight}–${c.maxWeight} g`,
+  }));
+
+  res.json(result);
 });
 
 export default router;

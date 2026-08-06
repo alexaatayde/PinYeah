@@ -11,13 +11,6 @@ export function getWatchState(): Record<string, string | unknown> {
   return Object.fromEntries(watchState);
 }
 
-// Weight ranges matching frontend lib/classes.ts
-const CLASS_WEIGHT_RANGES: Record<string, { min: number; max: number; label: string }> = {
-  A: { min: 450, max: 500, label: "450–500 g" },
-  B: { min: 650, max: 700, label: "650–700 g" },
-  C: { min: 701, max: 750, label: "701–750 g" },
-};
-
 // Per-class running counters for classIndexId generation
 const classCounters: Record<string, number> = { A: 164, B: 89, C: 46 };
 
@@ -29,10 +22,27 @@ interface ReadingPayload {
   sensorStatus?: string;
 }
 
+interface WeightRange {
+  name: string;
+  min: number;
+  max: number;
+  label: string;
+}
+
+async function loadWeightRanges(): Promise<WeightRange[]> {
+  const classes = await prisma.weightClass.findMany();
+  return classes.map((c) => ({
+    name: c.name,
+    min: c.minWeight,
+    max: c.maxWeight,
+    label: `${c.minWeight}–${c.maxWeight} g`,
+  }));
+}
+
 /** Find which class range the weight falls into, or null if none match */
-function findWeightRange(weight: number): string | null {
-  for (const range of Object.values(CLASS_WEIGHT_RANGES)) {
-    if (weight >= range.min && weight <= range.max) return range.label;
+function findWeightRange(weight: number, ranges: WeightRange[]): WeightRange | null {
+  for (const r of ranges) {
+    if (weight >= r.min && weight <= r.max) return r;
   }
   return null;
 }
@@ -40,76 +50,92 @@ function findWeightRange(weight: number): string | null {
 async function persistReading(r: ReadingPayload): Promise<void> {
   try {
     const isSuccess = r.measuredWeight > 0;
-    let crateId: string | null = null;
-    let assignedCrate: string | null = null;
+    const ranges = await loadWeightRanges();
 
-    // Determine actual class from weight range
-    const weightRange = findWeightRange(r.measuredWeight);
-    const effectiveClass = weightRange
-      ? (Object.entries(CLASS_WEIGHT_RANGES).find(([, v]) => v.label === weightRange)?.[0] ?? r.classKey)
-      : r.classKey;
+    // Determine actual class from weight range — fall back to weight_class
+    const matched = findWeightRange(r.measuredWeight, ranges);
+    const effectiveClass = matched?.name ?? r.classKey;
 
-    // Generate classIndexId using the crate's class: "{crate_class}-{auto-increment idx}"
+    // Always use the class range label as fallback
+    const matchedByKey = ranges.find((wr) => wr.name === effectiveClass);
+    const rangeLabel = matched?.label ?? matchedByKey?.label ?? null;
+
+    // Generate classIndexId: "{crate_class}-{auto-increment idx}"
     let classIndexId: string | null = null;
     if (effectiveClass !== "system") {
       classCounters[effectiveClass] = (classCounters[effectiveClass] || 0) + 1;
       classIndexId = `${effectiveClass}-${String(classCounters[effectiveClass]).padStart(6, "0")}`;
     }
 
-    // Find a crate for this weight class: first open order (by deadline), first filling crate
+    // Find matching crate: filter by class, sort by bound order's urgency
+    let crateId: string | null = null;
+    let assignedCrate: string | null = null;
     if (effectiveClass !== "system") {
-      const order = await prisma.order.findFirst({
+      // Get all filling crates with matching class + their bound orders
+      const crates = await prisma.crate.findMany({
         where: {
           classKey: effectiveClass,
-          status: { in: ["due", "processing", "pending"] },
+          status: "filling",
         },
-        orderBy: { createdAt: "asc" },
+        select: {
+          crateId: true,
+          pineappleCount: true,
+          maxCapacity: true,
+          order: {
+            select: {
+              id: true,
+              classKey: true,
+              urgent: true,
+              createdAt: true,
+              qtyProcessed: true,
+              qtyTarget: true,
+              status: true,
+            },
+          },
+        },
       });
 
-      if (order) {
-        const crate = await prisma.crate.findFirst({
-          where: {
-            classKey: effectiveClass,
-            orderId: order.id,
-            status: "filling",
+      // Filter: only crates whose bound order matches the weight class
+      const valid = crates.filter((c) => c.order.classKey === effectiveClass);
+
+      // Sort by: urgent orders first, then earliest createdAt
+      valid.sort((a, b) => {
+        if (a.order.urgent !== b.order.urgent) return a.order.urgent ? -1 : 1;
+        return a.order.createdAt.getTime() - b.order.createdAt.getTime();
+      });
+
+      const match = valid[0];
+      if (match && isSuccess) {
+        crateId = match.crateId;
+        assignedCrate = match.crateId;
+
+        await prisma.order.update({
+          where: { id: match.order.id },
+          data: {
+            qtyProcessed: { increment: 1 },
+            ...(match.order.status !== "processing" ? { status: "processing" } : {}),
           },
-          orderBy: { lastUpdated: "asc" },
         });
 
-        if (crate && isSuccess) {
-          crateId = crate.crateId;
-          assignedCrate = crate.crateId;
-
-          // Update order: increment processed count, mark as processing if needed
-          await prisma.order.update({
-            where: { id: order.id },
-            data: {
-              qtyProcessed: { increment: 1 },
-              ...(order.status !== "processing" ? { status: "processing" } : {}),
-            },
-          });
-
-          // Update crate fill count and weight
-          await prisma.crate.update({
-            where: { crateId: crate.crateId },
-            data: {
-              pineappleCount: { increment: 1 },
-              totalWeightGrams: { increment: r.measuredWeight },
-              ...(crate.pineappleCount + 1 >= crate.maxCapacity ? { status: "full" } : {}),
-            },
-          });
-        }
+        await prisma.crate.update({
+          where: { crateId: match.crateId },
+          data: {
+            pineappleCount: { increment: 1 },
+            totalWeightGrams: { increment: r.measuredWeight },
+            ...(match.pineappleCount + 1 >= match.maxCapacity ? { status: "full" } : {}),
+          },
+        });
       }
     }
 
-    // Map device_id to a station name (Station 1 = device_A, 2 = device_B, 3 = device_C)
+    // Map device_id → station name
     const stationMap: Record<string, string> = {
       device_A: "Station 1",
       device_B: "Station 2",
       device_C: "Station 3",
     };
     const station = r.deviceId
-      ? (stationMap[r.deviceId] ?? r.deviceId)
+      ? (stationMap[r.deviceId] ?? `Station ${r.deviceId?.replace("device_", "")}`)
       : "Station 1";
 
     await prisma.processingLog.create({
@@ -117,7 +143,7 @@ async function persistReading(r: ReadingPayload): Promise<void> {
         classIndexId,
         classKey: r.classKey,
         measuredWeight: r.measuredWeight,
-        weightRange,
+        weightRange: rangeLabel,
         assignedCrate,
         crateId,
         timestamp: r.timestamp,

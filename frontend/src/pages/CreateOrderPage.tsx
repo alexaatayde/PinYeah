@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { supabase } from "@/lib/supabase";
+import { api } from "@/lib/api";
 import { usePageContext } from "@/lib/pageContext";
 import { classConfig } from "@/lib/classes";
 import type { ClassKey, Order } from "@/types";
@@ -59,24 +59,26 @@ export default function CreateOrderPage() {
     setError("");
     setSubmitting(true);
 
-    const { error: insertError } = await supabase.from("orders").insert({
-      company: company.trim(),
-      title: title.trim() || null,
-      class_key: classKey,
-      qty_target: qtyTarget,
-      qty_processed: 0,
-      due_label: dueLabel.trim(),
-      status,
-      urgent,
-      started_label: status === "processing" ? new Date().toLocaleDateString() : null,
-    });
-
-    setSubmitting(false);
-
-    if (insertError) {
-      setError(insertError.message);
-    } else {
+    try {
+      await api("/orders", {
+        method: "POST",
+        body: JSON.stringify({
+          company: company.trim(),
+          title: title.trim() || undefined,
+          classKey,
+          qtyTarget,
+          dueLabel: dueLabel.trim(),
+          status,
+          urgent,
+        }),
+      });
+      setSubmitting(false);
       setSuccess(true);
+    } catch (e) {
+      setSubmitting(false);
+      setError((e as Error).message);
+    }
+    {
       setTimeout(() => navigate("/orders"), 800);
     }
   };

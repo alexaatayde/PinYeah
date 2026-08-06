@@ -5,7 +5,6 @@ import StatTile from "@/components/shared/StatTile";
 import { api } from "@/lib/api";
 import { classConfig } from "@/lib/classes";
 import { usePageContext } from "@/lib/pageContext";
-import { useSupabaseCrates } from "@/hooks/useSupabaseCrates";
 import type { ClassKey, CrateInfo } from "@/types";
 
 export default function CratesPage() {

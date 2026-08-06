@@ -22,6 +22,8 @@ model Order {
   startedLabel String?  @map("started_label")
   createdAt    DateTime @default(now()) @map("created_at")
 
+  crates Crate[]
+
   @@map("orders")
 }
 
@@ -65,6 +67,7 @@ model Crate {
   crateId          String @id @map("crate_id")
   classKey         String @map("class_key")
   orderId          String @map("order_id")
+  order            Order  @relation(fields: [orderId], references: [id])
   pineappleCount   Int    @default(0) @map("pineapple_count")
   maxCapacity      Int    @default(60) @map("max_capacity")
   totalWeightGrams Int    @default(0) @map("total_weight_grams")
@@ -86,4 +89,15 @@ model ConveyorStation {
   sensorHealth        String  @default("OK") @map("sensor_health")
 
   @@map("conveyor_stations")
+}
+
+// ── Weight Classes ────────────────────────────────────────────────────────
+
+model WeightClass {
+  id        Int    @id @default(autoincrement())
+  name      String
+  minWeight Int    @map("min_weight")
+  maxWeight Int    @map("max_weight")
+
+  @@map("weight_classes")
 }

@@ -12,6 +12,7 @@ async function main() {
   await prisma.crate.deleteMany();
   await prisma.device.deleteMany();
   await prisma.order.deleteMany();
+  await prisma.weightClass.deleteMany();
 
   // ── Orders ──
   await prisma.order.createMany({
@@ -24,6 +25,16 @@ async function main() {
     ],
   });
   console.log("  ✓ Orders seeded");
+
+  // ── Weight Classes ──
+  await prisma.weightClass.createMany({
+    data: [
+      { name: "A", minWeight: 450, maxWeight: 500 },
+      { name: "B", minWeight: 650, maxWeight: 700 },
+      { name: "C", minWeight: 701, maxWeight: 750 },
+    ],
+  });
+  console.log("  ✓ Weight classes seeded");
 
   // ── Devices ──
   await prisma.device.createMany({

@@ -188,6 +188,13 @@ exports.Prisma.ConveyorStationScalarFieldEnum = {
   sensorHealth: 'sensorHealth'
 };
 
+exports.Prisma.WeightClassScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  minWeight: 'minWeight',
+  maxWeight: 'maxWeight'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -210,7 +217,8 @@ exports.Prisma.ModelName = {
   SystemLog: 'SystemLog',
   ProcessingLog: 'ProcessingLog',
   Crate: 'Crate',
-  ConveyorStation: 'ConveyorStation'
+  ConveyorStation: 'ConveyorStation',
+  WeightClass: 'WeightClass'
 };
 
 /**

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { Order } from "@/types";
 import { classConfig } from "@/lib/classes";
-import { supabase } from "@/lib/supabase";
+import { api } from "@/lib/api";
 import StatusPill from "@/components/shared/StatusPill";
 import ClassPill from "@/components/shared/ClassPill";
 import { Package, MoreVertical, Trash2, Pencil, ExternalLink } from "lucide-react";
@@ -23,7 +23,7 @@ export default function OrderCard({ order }: OrderCardProps) {
     : "Pending";
 
   const handleDelete = async () => {
-    await supabase.from("orders").delete().eq("id", order.id);
+    await api(`/orders/${order.id}`, { method: "DELETE" }).catch(() => {});
     setConfirmDelete(false);
   };
 
