@@ -1,20 +1,11 @@
-import { useEffect, useState, useCallback, useRef, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
+import { supabase } from "@/lib/supabase";
 import type { SystemLog } from "@/types";
 
-/* ------------------------------------------------------------------ */
-/*  Shared real-time log stream — single source of truth               */
-/*                                                                     */
-/*  Every piece of state that both SystemLogsPage and the Dashboard    */
-/*  Logs panel must agree on lives here.                               */
-/*                                                                     */
-/*  - fullLogs:      complete history (up to MAX_FULL)                 */
-/*  - dashboardLogs: latest 20 (FIFO)                                  */
-/*  - paused:        shared pause/resume across both views             */
-/*  - search:        shared filter text across both views              */
-/* ------------------------------------------------------------------ */
+const MAX_FULL = 50;
+const MAX_DASHBOARD = 20;
 
-const MAX_FULL_LOGS = 50;
-const MAX_DASHBOARD_LOGS = 20;
+const VALID_CLASS_KEYS = new Set(["A", "B", "C"]);
 
 // ---- module-level reactive state ----
 
@@ -62,59 +53,114 @@ export function setPaused(v: boolean) {
   notify();
 }
 
-export function togglePaused() {
-  _paused = !_paused;
-  notify();
+// ---- shared singleton channel ----
+type Listener = (logs: SystemLog[]) => void;
+const _listeners = new Set<Listener>();
+let _channel: ReturnType<typeof supabase.channel> | null = null;
+let _refs = 0;
+
+function subscribe(listener: Listener) {
+  _listeners.add(listener);
+  _refs += 1;
+  if (_refs > 1) return;
+
+  _channel = supabase
+    .channel("logstore-realtime")
+    .on(
+      "postgres_changes",
+      { event: "INSERT", schema: "public", table: "system_logs" },
+      (payload) => {
+        const entry = rowToLog(payload.new);
+        _listeners.forEach((cb) => cb([entry]));
+      }
+    )
+    .on(
+      "postgres_changes",
+      { event: "DELETE", schema: "public", table: "system_logs" },
+      () => {
+        supabase
+          .from("system_logs")
+          .select("*")
+          .order("id", { ascending: false })
+          .limit(MAX_FULL)
+          .then(({ data, error }) => {
+            if (!error && data) {
+              const entries = data.map(rowToLog);
+              _listeners.forEach((cb) => cb(entries));
+            }
+          });
+      }
+    )
+    .subscribe();
 }
 
-export function getSearch(): string {
-  return _search;
+function unsubscribe(listener: Listener) {
+  _listeners.delete(listener);
+  _refs -= 1;
+  if (_refs <= 0) {
+    _refs = 0;
+    if (_channel) { supabase.removeChannel(_channel); _channel = null; }
+  }
 }
 
-export function setSearch(v: string) {
-  _search = v;
-  notify();
+// Dedup key — source + timestamp uniquely identifies a log entry
+function logKey(log: SystemLog) {
+  return `${log.source}|${log.timestamp}`;
 }
 
-/* ------------------------------------------------------------------ */
-/*  React hook                                                         */
-/* ------------------------------------------------------------------ */
+// ---- hook ----
 
 export function useLogStream() {
-  const [logs, setLocalLogs] = useState<SystemLog[]>(_logs);
-  const [paused, setLocalPaused] = useState<boolean>(_paused);
-  const [search, setLocalSearch] = useState<string>(_search);
-  const logsRef = useRef(_logs);
-  const pausedRef = useRef(_paused);
-  const searchRef = useRef(_search);
+  const [logs, setLogs] = useState<SystemLog[]>([]);
+  const [paused, setPaused] = useState(false);
+  const [search, setSearchState] = useState("");
+  const [loading, setLoading] = useState(true);
+  const seenRef = useRef<Set<string>>(new Set());
 
+  // Initial fetch
   useEffect(() => {
-    const handler = () => {
-      if (logsRef.current !== _logs) {
-        logsRef.current = _logs;
-        setLocalLogs(_logs);
-      }
-      if (pausedRef.current !== _paused) {
-        pausedRef.current = _paused;
-        setLocalPaused(_paused);
-      }
-      if (searchRef.current !== _search) {
-        searchRef.current = _search;
-        setLocalSearch(_search);
-      }
-    };
-    _listeners.add(handler);
-    return () => {
-      _listeners.delete(handler);
-    };
+    supabase
+      .from("system_logs")
+      .select("*")
+      .order("id", { ascending: false })
+      .limit(MAX_FULL)
+      .then(({ data, error }) => {
+        if (!error && data && data.length > 0) {
+          const entries = data.map(rowToLog);
+          setLogs(entries);
+          seenRef.current = new Set(entries.map(logKey));
+        }
+        setLoading(false);
+      });
   }, []);
 
-  const addLog = useCallback((log: SystemLog) => {
-    pushLog(log);
-  }, []);
+  // Real-time subscription
+  useEffect(() => {
+    const listener: Listener = (incoming) => {
+      setLogs((prev) => {
+        // Full replacement (DELETE refetch)
+        if (incoming.length > 1 && incoming.length <= MAX_FULL) {
+          const keySet = new Set(incoming.map(logKey));
+          seenRef.current = keySet;
+          return incoming;
+        }
+        // Single INSERT — dedup against seenRef and existing state
+        const filtered = incoming.filter((entry) => {
+          const key = logKey(entry);
+          if (seenRef.current.has(key)) return false;
+          // Also check if it's already in current state
+          if (prev.some((p) => logKey(p) === key)) return false;
+          seenRef.current.add(key);
+          return true;
+        });
+        if (filtered.length === 0) return prev;
+        const merged = [...filtered, ...prev].slice(0, MAX_FULL);
+        return merged;
+      });
+    };
 
-  const doClearLogs = useCallback(() => {
-    clearLogs();
+    subscribe(listener);
+    return () => unsubscribe(listener);
   }, []);
 
   const doResetLogs = useCallback(() => {
@@ -125,20 +171,17 @@ export function useLogStream() {
     seedLogs(logs);
   }, []);
 
-  const doTogglePaused = useCallback(() => {
-    togglePaused();
+  const clearLogs = useCallback(async () => {
+    seenRef.current.clear();
+    setLogs([]);
+    await supabase.from("system_logs").delete().neq("id", 0);
   }, []);
 
-  const doSetPaused = useCallback((v: boolean) => {
-    setPaused(v);
-  }, []);
+  const togglePaused = useCallback(() => setPaused((p) => !p), []);
+  const setSearch = useCallback((v: string) => setSearchState(v), []);
 
-  const doSetSearch = useCallback((v: string) => {
-    setSearch(v);
-  }, []);
-
-  /** Full history — for SystemLogsPage table */
   const fullLogs = logs;
+  const dashboardLogs = useMemo(() => logs.slice(0, MAX_DASHBOARD), [logs]);
 
   /** Latest 20 (FIFO) — for Dashboard / right panel. Memoised so the reference
    *  only changes when the underlying log array changes, preventing infinite

@@ -52,7 +52,7 @@ export default function DashboardPage() {
     );
   }, [dashboardLogs, setLogs]);
 
-  // Quick stats
+  // Quick stats — derived from live orders
   const stats = useMemo(() => {
     const totalOrders = orders.length;
     const activeOrders = orders.filter((o) => o.status !== "pending").length;

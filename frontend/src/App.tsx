@@ -7,6 +7,8 @@ import ClassesPage from "@/pages/ClassesPage";
 import SystemLogsPage from "@/pages/SystemLogsPage";
 import ProcessingLogsPage from "@/pages/ProcessingLogsPage";
 import CratesPage from "@/pages/CratesPage";
+import CreateOrderPage from "@/pages/CreateOrderPage";
+import CompletedOrdersPage from "@/pages/CompletedOrdersPage";
 import PlaceholderPage from "@/components/shared/PlaceholderPage";
 
 const router = createBrowserRouter([
@@ -15,10 +17,10 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <DashboardPage /> },
       { path: "orders", element: <OrdersPage /> },
-      { path: "orders/new", element: <PlaceholderPage title="Create New Order" description="Order creation form will be available here." /> },
+      { path: "orders/new", element: <CreateOrderPage /> },
       { path: "orders/:orderId", element: <OrderDetailsPage /> },
       { path: "classes", element: <ClassesPage /> },
-      { path: "completed-orders", element: <PlaceholderPage title="Completed Orders" description="View your completed and archived orders." /> },
+      { path: "completed-orders", element: <CompletedOrdersPage /> },
       { path: "settings", element: <PlaceholderPage title="User Settings" description="Manage your account settings and preferences." /> },
       { path: "logs", element: <SystemLogsPage /> },
       { path: "processing-logs", element: <ProcessingLogsPage /> },

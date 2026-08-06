@@ -16,6 +16,7 @@ export default function OrdersPage() {
   const [ordersWeighLogs, setOrdersWeighLogs] = useState<WeighLog[]>([]);
   const { setTitle, setLogs } = usePageContext();
   const navigate = useNavigate();
+  const { orders: ordersGrid, loading } = useSupabaseOrders();
 
   useEffect(() => {
     setTitle("Orders");
