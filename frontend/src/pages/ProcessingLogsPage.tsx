@@ -1,12 +1,13 @@
-import { useEffect, useState, useMemo, useRef, useCallback } from "react";
-import { Search, Filter, Download, X, Play, Pause, RotateCcw } from "lucide-react";
+import { useEffect, useState, useMemo } from "react";
+import { Search, Filter, Download, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import StatTile from "@/components/shared/StatTile";
-import { processingLogs as initialLogs, conveyorStations } from "@/data/mockData";
-import { classConfig, classWeightRanges } from "@/lib/classes";
+import { classConfig } from "@/lib/classes";
 import { usePageContext } from "@/lib/pageContext";
-import type { AuditLogEntry, ClassKey } from "@/types";
+import { useSupabaseProcessingLogs } from "@/hooks/useSupabaseProcessingLogs";
+import { useSupabaseStations } from "@/hooks/useSupabaseStations";
+import type { ClassKey } from "@/types";
 
 export default function ProcessingLogsPage() {
   const { setTitle, setLogs } = usePageContext();
@@ -15,13 +16,8 @@ export default function ProcessingLogsPage() {
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [showClassFilter, setShowClassFilter] = useState(false);
   const [showStatusFilter, setShowStatusFilter] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const [logs, setLocalLogs] = useState<AuditLogEntry[]>(initialLogs);
-  const counterRef = useRef({
-    A: 164,
-    B: 89,
-    C: 46,
-  });
+  const { logs, loading } = useSupabaseProcessingLogs();
+  const { stations: conveyorStations } = useSupabaseStations();
 
   useEffect(() => {
     setTitle("Processing Logs");
@@ -39,41 +35,6 @@ export default function ProcessingLogsPage() {
       }))
     );
   }, [logs, setLogs]);
-
-  // Simulate real-time processing
-  const addLog = useCallback(() => {
-    const classes: ClassKey[] = ["A", "B", "C"];
-    const cls = classes[Math.floor(Math.random() * 3)];
-    const range = classWeightRanges[cls];
-    const weight = Math.round(range.min + Math.random() * (range.max - range.min));
-    const stations = ["Station 1", "Station 2", "Station 3"];
-    const station = stations[classes.indexOf(cls)];
-    const statuses: AuditLogEntry["processingStatus"][] = ["Successful", "Successful", "Successful", "Successful", "Rejected"];
-    const procStatus = statuses[Math.floor(Math.random() * statuses.length)];
-
-    counterRef.current[cls] = (counterRef.current[cls] || 0) + 1;
-    const index = String(counterRef.current[cls]).padStart(6, "0");
-
-    const newLog: AuditLogEntry = {
-      classIndexId: `${cls}-${index}`,
-      classKey: cls,
-      measuredWeight: weight,
-      weightRange: range.label,
-      assignedCrate: `Crate ${cls}-${Math.ceil(counterRef.current[cls] / 60)}`,
-      timestamp: new Date().toISOString().replace("T", " ").slice(0, 19),
-      conveyorStation: station,
-      sensorStatus: Math.random() > 0.95 ? "WARN" : "Operational",
-      processingStatus: procStatus,
-    };
-
-    setLocalLogs((prev) => [newLog, ...prev].slice(0, 100));
-  }, []);
-
-  useEffect(() => {
-    if (paused) return;
-    const interval = setInterval(addLog, 2500);
-    return () => clearInterval(interval);
-  }, [paused, addLog]);
 
   // Filtering
   const filteredLogs = useMemo(() => {
@@ -264,16 +225,6 @@ export default function ProcessingLogsPage() {
 
         <div className="mx-1 h-6 w-px bg-outline-variant" />
 
-        {/* Pause/Resume */}
-        <Button
-          variant="outline"
-          className="flex items-center gap-2 font-mono text-label-mono"
-          onClick={() => setPaused(!paused)}
-        >
-          {paused ? <Play size={14} /> : <Pause size={14} />}
-          {paused ? "Resume" : "Pause"}
-        </Button>
-
         {/* Reset filters */}
         {(search || classFilter || statusFilter) && (
           <button
@@ -297,9 +248,9 @@ export default function ProcessingLogsPage() {
 
       {/* Live indicator */}
       <div className="flex items-center gap-2">
-        <span className={`h-2 w-2 rounded-full ${paused ? "bg-class-b" : "bg-class-a animate-pulse"}`} />
+        <span className="h-2 w-2 rounded-full bg-class-a animate-pulse" />
         <span className="font-mono text-label-mono text-on-surface-variant">
-          {paused ? "Feed paused" : `Live — ${conveyorStations.filter((s) => s.status === "operational").length} stations operational`}
+          Live — {conveyorStations.filter((s) => s.status === "operational").length} stations operational
         </span>
         <span className="font-mono text-label-mono text-on-surface-variant ml-auto">
           Showing {filteredLogs.length} of {logs.length} records
@@ -343,7 +294,7 @@ export default function ProcessingLogsPage() {
             </thead>
             <tbody className="divide-y divide-outline-variant/30">
               {filteredLogs.map((log, i) => {
-                const cfg = classConfig[log.classKey];
+                const cfg = classConfig[log.classKey] ?? { label: "Unknown", hex: "#76777d", textClass: "text-on-surface-variant" };
                 return (
                   <tr
                     key={`${log.classIndexId}-${log.timestamp}-${i}`}

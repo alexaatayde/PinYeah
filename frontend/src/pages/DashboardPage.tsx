@@ -3,15 +3,20 @@ import { Link } from "react-router-dom";
 import { Info, X, Package, Activity, AlertTriangle, Gauge, ArrowRight } from "lucide-react";
 import DashboardOrderCard from "@/components/dashboard/DashboardOrderCard";
 import DeviceCard from "@/components/dashboard/DeviceCard";
-import { dashboardOrders, devices, conveyorStations } from "@/data/mockData";
 import { usePageContext } from "@/lib/pageContext";
 import { useLogStream } from "@/lib/logStore";
+import { useSupabaseOrders } from "@/hooks/useSupabaseOrders";
+import { useSupabaseDevices } from "@/hooks/useSupabaseDevices";
+import { useSupabaseStations } from "@/hooks/useSupabaseStations";
 import { classConfig, classWeightRanges } from "@/lib/classes";
 
 export default function DashboardPage() {
   const [alertVisible, setAlertVisible] = useState(true);
   const { setTitle, setLogs } = usePageContext();
   const { dashboardLogs } = useLogStream();
+  const { orders: dashboardOrders } = useSupabaseOrders();
+  const { devices } = useSupabaseDevices();
+  const { stations: conveyorStations } = useSupabaseStations();
 
   useEffect(() => {
     setTitle(undefined);
@@ -32,14 +37,14 @@ export default function DashboardPage() {
     );
   }, [dashboardLogs, setLogs]);
 
-  // Quick stats
+  // Quick stats — derived from live orders
   const stats = useMemo(() => {
     const totalOrders = dashboardOrders.length;
     const activeOrders = dashboardOrders.filter((o) => o.status !== "pending").length;
     const totalProcessed = dashboardOrders.reduce((sum, o) => sum + o.qtyProcessed, 0);
     const urgentCount = dashboardOrders.filter((o) => o.urgent).length;
     return { totalOrders, activeOrders, totalProcessed, urgentCount };
-  }, []);
+  }, [dashboardOrders]);
 
   return (
     <div>

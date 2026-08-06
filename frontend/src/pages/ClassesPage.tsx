@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import PageHeader from "@/components/shared/PageHeader";
-import { classesRows, weighLogs } from "@/data/mockData";
+import { classesRows } from "@/data/mockData";
+import { useLogStream } from "@/lib/logStore";
 import { usePageContext } from "@/lib/pageContext";
 
 interface ClassRow {
@@ -13,6 +14,7 @@ interface ClassRow {
 
 export default function ClassesPage() {
   const { setTitle, setLogs } = usePageContext();
+  const { dashboardLogs } = useLogStream();
   const [rows, setRows] = useState<ClassRow[]>(classesRows);
   const [editingIdx, setEditingIdx] = useState<number | null>(null);
   const [showModal, setShowModal] = useState(false);
@@ -25,8 +27,21 @@ export default function ClassesPage() {
 
   useEffect(() => {
     setTitle("Classes");
-    setLogs(weighLogs);
-  }, [setTitle, setLogs]);
+  }, [setTitle]);
+
+  useEffect(() => {
+    setLogs(
+      dashboardLogs.map((l, i) => ({
+        id: i + 1,
+        grams: 0,
+        classKey: l.classKey,
+        time: l.timestamp,
+        source: l.source,
+        status: l.status,
+        payload: l.payload,
+      }))
+    );
+  }, [dashboardLogs, setLogs]);
 
   const handleAdd = () => {
     if (!newClass.name.trim()) {

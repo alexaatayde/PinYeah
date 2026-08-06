@@ -1,61 +1,89 @@
 @import "tailwindcss";
 
 @theme {
-  /* ---- Material 3 tonal surface palette ---- */
-  --color-background: #f7f9fb;
-  --color-surface: #f7f9fb;
-  --color-surface-bright: #f7f9fb;
-  --color-surface-dim: #d8dadc;
-  --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #f2f4f6;
-  --color-surface-container: #eceef0;
-  --color-surface-container-high: #e6e8ea;
-  --color-surface-container-highest: #e0e3e5;
-  --color-surface-variant: #e0e3e5;
-  --color-on-surface: #191c1e;
-  --color-on-surface-variant: #45464d;
-  --color-on-background: #191c1e;
-  --color-outline: #76777d;
-  --color-outline-variant: #c6c6cd;
+  /* ================================================================ */
+  /*  Surface palette — cream family derived from #FFF8B9             */
+  /* ================================================================ */
+  --color-background: #FFF8B9;
+  --color-surface: #FFF8B9;
+  --color-surface-bright: #FFFEF5;
+  --color-surface-dim: #F0E89A;
+  --color-surface-container-lowest: #FFFEF5;
+  --color-surface-container-low: #FFFCE0;
+  --color-surface-container: #FFF9C8;
+  --color-surface-container-high: #FFF3A8;
+  --color-surface-container-highest: #FFED88;
+  --color-surface-variant: #F0E8C0;
 
-  /* ---- Brand anchors ---- */
-  --color-primary: #000000;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #131b2e;
-  --color-on-primary-container: #7c839b;
-  --color-on-primary-fixed-variant: #3f465c;
-  --color-tertiary-fixed: #6ffbbe;
-  --color-tertiary-fixed-dim: #4edea3;
-  --color-on-tertiary-fixed: #002113;
-  --color-tertiary-container: #002113;
-  --color-on-tertiary-container: #009668;
-  --color-secondary-container: #d0e1fb;
-  --color-on-secondary-container: #54647a;
-  --color-error: #ba1a1a;
-  --color-error-container: #ffdad6;
-  --color-on-error-container: #93000a;
+  /* ================================================================ */
+  /*  On-surface — high-contrast dark olive text                      */
+  /* ================================================================ */
+  --color-on-surface: #1E2600;
+  --color-on-surface-variant: #586040;
+  --color-on-background: #1E2600;
 
-  /* ---- Semantic class colors ---- */
+  /* ================================================================ */
+  /*  Outline / border                                                */
+  /* ================================================================ */
+  --color-outline: #889070;
+  --color-outline-variant: #C8CCAD;
+
+  /* ================================================================ */
+  /*  Primary — olive green #558203                                   */
+  /* ================================================================ */
+  --color-primary: #558203;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #3A5C00;
+  --color-on-primary-container: #C5E88D;
+  --color-on-primary-fixed-variant: #4A6E18;
+
+  /* ================================================================ */
+  /*  Tertiary accent — bright green                                  */
+  /* ================================================================ */
+  --color-tertiary-fixed: #7CB342;
+  --color-tertiary-fixed-dim: #558203;
+  --color-on-tertiary-fixed: #FFFFFF;
+  --color-tertiary-container: #E8F5C8;
+  --color-on-tertiary-container: #3A5C00;
+
+  /* ================================================================ */
+  /*  Secondary                                                       */
+  /* ================================================================ */
+  --color-secondary-container: #DCE8C0;
+  --color-on-secondary-container: #3A5020;
+
+  /* ================================================================ */
+  /*  Error                                                           */
+  /* ================================================================ */
+  --color-error: #BA1A1A;
+  --color-error-container: #FFDAD6;
+  --color-on-error-container: #93000A;
+
+  /* ================================================================ */
+  /*  Semantic class colors — kept distinct for data viz              */
+  /* ================================================================ */
   --color-class-a: #10b981;
   --color-class-b: #f59e0b;
   --color-class-c: #3b82f6;
 
-  /* ---- shadcn semantic aliases ---- */
-  --color-card: #ffffff;
-  --color-card-foreground: #191c1e;
-  --color-muted: #eceef0;
-  --color-muted-foreground: #45464d;
-  --color-border: #c6c6cd;
-  --color-input: #e0e3e5;
-  --color-ring: #6ffbbe;
-  --color-destructive: #ba1a1a;
-  --color-primary-foreground: #ffffff;
-  --color-secondary: #505f76;
-  --color-secondary-foreground: #ffffff;
-  --color-accent: #eceef0;
-  --color-accent-foreground: #191c1e;
-  --color-popover: #ffffff;
-  --color-popover-foreground: #191c1e;
+  /* ================================================================ */
+  /*  shadcn semantic aliases                                         */
+  /* ================================================================ */
+  --color-card: #FFFEF5;
+  --color-card-foreground: #1E2600;
+  --color-muted: #FFF9C8;
+  --color-muted-foreground: #586040;
+  --color-border: #C8CCAD;
+  --color-input: #F0E8C0;
+  --color-ring: #7CB342;
+  --color-destructive: #BA1A1A;
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: #5C7A3A;
+  --color-secondary-foreground: #FFFFFF;
+  --color-accent: #FFF3A8;
+  --color-accent-foreground: #1E2600;
+  --color-popover: #FFFEF5;
+  --color-popover-foreground: #1E2600;
 
   /* ---- Radii ---- */
   --radius-lg: 0.25rem;

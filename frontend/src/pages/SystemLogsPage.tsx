@@ -1,11 +1,10 @@
-import { useEffect, useRef, useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { Pause, Play, Search, X, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { classConfig } from "@/lib/classes";
 import { usePageContext } from "@/lib/pageContext";
 import { useLogStream } from "@/lib/logStore";
 import { Input } from "@/components/ui/input";
-import type { SystemLog } from "@/types";
 
 export default function SystemLogsPage() {
   const { setTitle, setLogs, setShowLogsPanel } = usePageContext();
@@ -14,12 +13,10 @@ export default function SystemLogsPage() {
     dashboardLogs,
     paused,
     search,
-    addLog,
     clearLogs,
     togglePaused,
     setSearch,
   } = useLogStream();
-  const counterRef = useRef(0);
 
   useEffect(() => {
     setTitle("System Logs");
@@ -41,52 +38,6 @@ export default function SystemLogsPage() {
       }))
     );
   }, [dashboardLogs, setLogs]);
-
-  // Simulate device & infrastructure telemetry — NOT individual item weighs
-  useEffect(() => {
-    if (paused) return;
-    const interval = setInterval(() => {
-      counterRef.current += 1;
-      const devices = ["Dev-Alpha", "Dev-Beta", "Dev-Gamma", "Dev-Delta"];
-      const source = devices[Math.floor(Math.random() * devices.length)];
-
-      // Infrastructure / device events — distinct from per-item processing logs
-      const events: { payload: string; status: SystemLog["status"] }[] = [
-        { payload: "Sensor calibration cycle completed. Drift within ±0.3 g.", status: "OK" },
-        { payload: "Heartbeat acknowledged. Firmware v2.4.1 running.", status: "OK" },
-        { payload: "Load cell zero-balance check passed.", status: "OK" },
-        { payload: "Temperature sensor reading: 23.1 °C (nominal).", status: "OK" },
-        { payload: "Network latency spike detected (142 ms). Retry succeeded.", status: "REVIEW" },
-        { payload: "Conveyor motor current above nominal threshold.", status: "REVIEW" },
-        { payload: "Ambient humidity 78 % — approaching condensation limit.", status: "REVIEW" },
-        { payload: "Connection to station controller restored after 3 retries.", status: "OK" },
-        { payload: "Database write latency 420 ms. Check storage backend.", status: "WARN" },
-        { payload: "Power rail fluctuation detected on bus B. UPS engaged.", status: "WARN" },
-        { payload: "Watchdog timer reset on I/O expander board.", status: "WARN" },
-        { payload: "Firmware checksum validation passed after OTA update.", status: "OK" },
-        { payload: "Ambient light sensor recalibrated. Valid range confirmed.", status: "OK" },
-        { payload: "RS-485 bus termination fault on segment 3.", status: "WARN" },
-        { payload: "Backup battery charge level 94 % — nominal.", status: "OK" },
-        { payload: "Real-time clock synced with NTP server (offset 12 ms).", status: "OK" },
-        { payload: "Vibration sensor RMS value above baseline for motor M2.", status: "REVIEW" },
-        { payload: "E-stop circuit continuity test passed.", status: "OK" },
-        { payload: "Internal memory usage 72 %. Garbage collection triggered.", status: "REVIEW" },
-        { payload: "Differential pressure across HEPA filter nominal (ΔP 42 Pa).", status: "OK" },
-      ];
-
-      const event = events[Math.floor(Math.random() * events.length)];
-
-      const newLog: SystemLog = {
-        timestamp: new Date().toISOString().replace("T", " ").slice(0, 20),
-        source,
-        classKey: ["A", "B", "C"][Math.floor(Math.random() * 3)] as "A" | "B" | "C",
-        payload: event.payload,
-        status: event.status,
-      };
-      addLog(newLog);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [paused, addLog]);
 
   const filteredLogs = useMemo(
     () =>

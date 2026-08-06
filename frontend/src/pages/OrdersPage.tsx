@@ -3,8 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { Search, Grid3X3, List, Filter, Plus, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import OrderCard from "@/components/orders/OrderCard";
-import { ordersGrid, ordersWeighLogs } from "@/data/mockData";
 import { usePageContext } from "@/lib/pageContext";
+import { useSupabaseOrders } from "@/hooks/useSupabaseOrders";
 
 export default function OrdersPage() {
   const [search, setSearch] = useState("");
@@ -13,16 +13,29 @@ export default function OrdersPage() {
   const [showFilter, setShowFilter] = useState(false);
   const { setTitle, setLogs } = usePageContext();
   const navigate = useNavigate();
+  const { orders: ordersGrid, loading } = useSupabaseOrders();
 
   useEffect(() => {
     setTitle("Orders");
-    setLogs(ordersWeighLogs);
-  }, [setTitle, setLogs]);
+  }, [setTitle]);
+
+  // Push weigh logs to right panel from live orders
+  useEffect(() => {
+    setLogs(
+      ordersGrid.slice(0, 10).map((o, i) => ({
+        id: i + 1,
+        grams: o.qtyProcessed * 10, // approximate
+        classKey: o.classKey,
+        time: o.dueLabel,
+        company: o.company,
+      }))
+    );
+  }, [ordersGrid, setLogs]);
 
   // Unique list of companies for the filter
   const companies = useMemo(
     () => [...new Set(ordersGrid.map((o) => o.company))].sort(),
-    []
+    [ordersGrid]
   );
 
   const filtered = ordersGrid.filter((o) => {

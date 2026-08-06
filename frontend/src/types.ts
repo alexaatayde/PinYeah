@@ -7,7 +7,7 @@ export interface Order {
   qtyProcessed: number;
   qtyTarget: number;
   dueLabel: string;
-  status: "due" | "processing" | "pending";
+  status: "due" | "processing" | "pending" | "completed";
   urgent?: boolean;
   title?: string;
   startedLabel?: string;
