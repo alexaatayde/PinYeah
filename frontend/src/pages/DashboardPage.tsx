@@ -1,19 +1,59 @@
 import { useEffect, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { Info, X, Package, Activity, AlertTriangle, Gauge, ArrowRight } from "lucide-react";
+import { Info, X, Package, Activity, AlertTriangle, Gauge, Radio } from "lucide-react";
 import DashboardOrderCard from "@/components/dashboard/DashboardOrderCard";
-import DeviceCard from "@/components/dashboard/DeviceCard";
 import { api } from "@/lib/api";
 import { usePageContext } from "@/lib/pageContext";
 import { useLogStream } from "@/lib/logStore";
 import { useWatch } from "@/lib/useWatch";
 import { classConfig, classWeightRanges } from "@/lib/classes";
-import type { Order, DeviceReading, ConveyorStation } from "@/types";
+import type { Order, ClassKey } from "@/types";
+
+interface LiveStation {
+  id: string;
+  deviceId: string;
+  name: string;
+  classKey: ClassKey;
+  currentWeight: number;
+  processed: number;
+  status: "operational" | "idle";
+  sensorHealth: string;
+  lastEventTime: string;
+}
+
+function buildStations(watch: ReturnType<typeof useWatch>["state"]): LiveStation[] {
+  const ts = new Date().toLocaleTimeString();
+  return [
+    {
+      id: "Station 1", deviceId: "device_A", name: "Conveyor Line A", classKey: "A",
+      currentWeight: watch.a_current_weight ?? 0,
+      processed: watch.a_counter ?? 0,
+      status: (watch.a_current_weight ?? 0) > 0 ? "operational" : "idle",
+      sensorHealth: watch.reading?.device_id === "device_A" ? (watch.reading.sensor_status ?? "OK") : "OK",
+      lastEventTime: ts,
+    },
+    {
+      id: "Station 2", deviceId: "device_B", name: "Conveyor Line B", classKey: "B",
+      currentWeight: watch.b_current_weight ?? 0,
+      processed: watch.b_counter ?? 0,
+      status: (watch.b_current_weight ?? 0) > 0 ? "operational" : "idle",
+      sensorHealth: watch.reading?.device_id === "device_B" ? (watch.reading.sensor_status ?? "OK") : "OK",
+      lastEventTime: ts,
+    },
+    {
+      id: "Station 3", deviceId: "device_C", name: "Conveyor Line C", classKey: "C",
+      currentWeight: watch.c_current_weight ?? 0,
+      processed: watch.c_counter ?? 0,
+      status: (watch.c_current_weight ?? 0) > 0 ? "operational" : "idle",
+      sensorHealth: watch.reading?.device_id === "device_C" ? (watch.reading.sensor_status ?? "OK") : "OK",
+      lastEventTime: ts,
+    },
+  ];
+}
 
 export default function DashboardPage() {
   const [alertVisible, setAlertVisible] = useState(true);
   const [orders, setOrders] = useState<Order[]>([]);
-  const [stations, setStations] = useState<ConveyorStation[]>([]);
   const { setTitle, setLogs } = usePageContext();
   const { dashboardLogs } = useLogStream();
   const { state: watch } = useWatch(2000);
@@ -24,18 +64,9 @@ export default function DashboardPage() {
 
   useEffect(() => {
     api<Order[]>("/orders").then(setOrders).catch(() => {});
-    api<ConveyorStation[]>("/conveyor-stations").then(setStations).catch(() => {});
   }, []);
 
-  // Build live device readings from watch state
-  const devices: DeviceReading[] = useMemo(() => {
-    const ts = new Date().toLocaleTimeString();
-    return [
-      { id: "DEV-A-01", classKey: "A", grams: watch.a_current_weight ?? 0, timestamp: ts },
-      { id: "DEV-B-44", classKey: "B", grams: watch.b_current_weight ?? 0, timestamp: ts },
-      { id: "DEV-C-99", classKey: "C", grams: watch.c_current_weight ?? 0, timestamp: ts },
-    ];
-  }, [watch.a_current_weight, watch.b_current_weight, watch.c_current_weight]);
+  const stations = useMemo(() => buildStations(watch), [watch]);
 
   // Push dashboard logs (latest 20 FIFO) to the right panel — same stream as SystemLogs
   useEffect(() => {
@@ -125,6 +156,63 @@ export default function DashboardPage() {
         </div>
       </div>
 
+      {/* Latest Reading — live from MQTT */}
+      {watch.reading && (
+        <div className="mb-8 overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
+          <div className="flex items-center gap-3 border-b border-outline-variant/50 px-5 py-3">
+            <Radio size={16} className="text-class-a animate-pulse" />
+            <span className="font-mono text-label-mono font-semibold text-on-surface-variant">
+              LATEST READING
+            </span>
+            <span className="ml-auto font-mono text-label-mono text-on-surface-variant/60">
+              {watch.reading.timestamp?.slice(-8) ?? "—"}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-6 px-5 py-4">
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-label-mono text-on-surface-variant">Device</span>
+              <span className="font-mono text-label-mono font-bold text-on-surface">
+                {watch.reading.device_id ?? "—"}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-label-mono text-on-surface-variant">Weight</span>
+              <span className="font-sans text-title-sm font-bold text-on-surface">
+                {watch.reading.weight ?? 0} g
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-label-mono text-on-surface-variant">Class</span>
+              {watch.reading.weight_class && classConfig[watch.reading.weight_class as keyof typeof classConfig] ? (
+                <span
+                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-label-mono font-bold"
+                  style={{
+                    backgroundColor: classConfig[watch.reading.weight_class as keyof typeof classConfig].hex + "20",
+                    color: classConfig[watch.reading.weight_class as keyof typeof classConfig].hex,
+                  }}
+                >
+                  <span
+                    className="inline-block h-2 w-2 rounded-full"
+                    style={{ backgroundColor: classConfig[watch.reading.weight_class as keyof typeof classConfig].hex }}
+                  />
+                  CLASS {watch.reading.weight_class}
+                </span>
+              ) : (
+                <span className="font-mono text-label-mono text-on-surface-variant">—</span>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-label-mono text-on-surface-variant">Sensor</span>
+              <span className={`font-mono text-label-mono font-bold ${
+                watch.reading.sensor_status === "WARN" ? "text-class-b" : "text-class-a"
+              }`}>
+                {watch.reading.sensor_status ?? "—"}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Orders Section */}
       <section className="mb-12">
         <div className="mb-4 flex items-end justify-between">
@@ -148,25 +236,15 @@ export default function DashboardPage() {
         <hr className="mt-8 border-t border-dashed border-outline-variant" />
       </section>
 
-      {/* Devices Section */}
-      <section className="mb-12">
-        <h2 className="mb-8 font-sans text-display-lg font-bold text-on-surface">
-          Devices (live)
-        </h2>
-
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {devices.map((device) => (
-            <DeviceCard key={device.id} device={device} />
-          ))}
-        </div>
-      </section>
-
-      {/* Conveyor Stations — Golden Harvest */}
+      {/* Conveyor Stations — live from MQTT */}
       <section>
         <div className="mb-4 flex items-end justify-between">
           <h2 className="font-sans text-display-lg font-bold text-on-surface">
             Conveyor Stations
           </h2>
+          <span className="font-mono text-label-mono text-on-surface-variant">
+            live &middot; updating every 2s
+          </span>
           <Link
             to="/processing-logs"
             className="font-mono text-label-mono text-on-surface-variant transition-colors hover:text-on-surface"
@@ -177,25 +255,19 @@ export default function DashboardPage() {
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {stations.map((station) => {
-            const cfg = station.currentClass
-              ? classConfig[station.currentClass]
-              : null;
-            const range = station.currentClass
-              ? classWeightRanges[station.currentClass]
-              : null;
+            const cfg = classConfig[station.classKey];
+            const range = classWeightRanges[station.classKey];
 
             return (
               <div
-                key={station.stationId}
+                key={station.id}
                 className="relative overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm transition-colors hover:border-outline"
               >
                 {/* Top color strip */}
-                {cfg && (
-                  <div
-                    className="absolute top-0 left-0 h-1 w-full"
-                    style={{ backgroundColor: cfg.hex }}
-                  />
-                )}
+                <div
+                  className="absolute top-0 left-0 h-1 w-full"
+                  style={{ backgroundColor: cfg.hex }}
+                />
 
                 {/* Header */}
                 <div className="mb-4 flex items-start justify-between">
@@ -204,39 +276,33 @@ export default function DashboardPage() {
                       {station.name}
                     </h3>
                     <p className="mt-0.5 font-mono text-label-mono text-on-surface-variant">
-                      {station.stationId}
+                      {station.id} &middot; {station.deviceId}
                     </p>
                   </div>
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-label-mono ${
                       station.status === "operational"
                         ? "border-class-a/30 bg-class-a/5 text-class-a"
-                        : station.status === "maintenance"
-                          ? "border-class-b/30 bg-class-b/5 text-class-b"
-                          : "border-outline-variant bg-surface-container text-on-surface-variant"
+                        : "border-outline-variant bg-surface-container text-on-surface-variant"
                     }`}
                   >
                     <Gauge size={14} />
-                    {station.status.charAt(0).toUpperCase() + station.status.slice(1)}
+                    {station.status === "operational" ? "Live" : "Idle"}
                   </span>
                 </div>
 
                 {/* Current reading */}
-                {station.currentWeight && cfg && (
-                  <div className="mb-4 rounded-lg bg-surface p-4 text-center">
-                    <p className="font-mono text-label-mono text-on-surface-variant">
-                      Current Weight
-                    </p>
-                    <p className="mt-1 font-sans text-headline-md font-bold text-on-surface">
-                      {station.currentWeight} g
-                    </p>
-                    {range && (
-                      <p className="mt-0.5 font-mono text-label-mono" style={{ color: cfg.hex }}>
-                        {cfg.label} &middot; {range.label}
-                      </p>
-                    )}
-                  </div>
-                )}
+                <div className="mb-4 rounded-lg bg-surface p-4 text-center">
+                  <p className="font-mono text-label-mono text-on-surface-variant">
+                    Current Weight
+                  </p>
+                  <p className="mt-1 font-sans text-headline-md font-bold text-on-surface">
+                    {station.currentWeight} g
+                  </p>
+                  <p className="mt-0.5 font-mono text-label-mono" style={{ color: cfg.hex }}>
+                    {cfg.label} &middot; {range.label}
+                  </p>
+                </div>
 
                 {/* Stats */}
                 <div className="grid grid-cols-2 gap-3">
@@ -245,7 +311,7 @@ export default function DashboardPage() {
                       Processed
                     </p>
                     <p className="font-sans text-title-sm font-semibold text-on-surface">
-                      {station.pineapplesProcessed}
+                      {station.processed}
                     </p>
                   </div>
                   <div>

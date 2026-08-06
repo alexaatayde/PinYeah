@@ -2,6 +2,7 @@ import mqtt, { type MqttClient } from "mqtt";
 import { config } from "../config.js";
 import { MQTT_ROOT, type Topic } from "./topics.js";
 import prisma from "./prisma.js";
+import { broadcast } from "./wsServer.js";
 
 let client: MqttClient | null = null;
 
@@ -138,7 +139,7 @@ async function persistReading(r: ReadingPayload): Promise<void> {
       ? (stationMap[r.deviceId] ?? `Station ${r.deviceId?.replace("device_", "")}`)
       : "Station 1";
 
-    await prisma.processingLog.create({
+    const log = await prisma.processingLog.create({
       data: {
         classIndexId,
         classKey: r.classKey,
@@ -151,6 +152,33 @@ async function persistReading(r: ReadingPayload): Promise<void> {
         sensorStatus: r.sensorStatus ?? "Operational",
         processingStatus: isSuccess ? "Successful" : "Rejected",
       },
+    });
+
+    // Keep the devices table in sync with live readings
+    if (r.deviceId) {
+      await prisma.device.upsert({
+        where: { id: r.deviceId },
+        create: {
+          id: r.deviceId,
+          classKey: effectiveClass,
+          grams: r.measuredWeight,
+          timestamp: r.timestamp,
+        },
+        update: {
+          classKey: effectiveClass,
+          grams: r.measuredWeight,
+          timestamp: r.timestamp,
+        },
+      });
+    }
+
+    // Notify all connected WebSocket clients of the new processing log
+    broadcast("processing-log", {
+      classIndexId: log.classIndexId,
+      classKey: log.classKey,
+      measuredWeight: log.measuredWeight,
+      processingStatus: log.processingStatus,
+      timestamp: log.timestamp,
     });
   } catch (e) {
     console.error("[MQTT] ProcessingLog create error:", (e as Error).message);
@@ -170,11 +198,20 @@ export function getClient(): MqttClient {
       const key = topic.startsWith(MQTT_ROOT + "/")
         ? topic.slice(MQTT_ROOT.length + 1)
         : topic;
+      const ts = new Date().toISOString();
 
       // Parse JSON when possible, fall back to raw string
       try {
         const parsed = JSON.parse(msg);
         watchState.set(key, parsed);
+
+        // Log non-reading telemetry topics at debug level
+        if (key !== "reading") {
+          const preview = typeof parsed === "object"
+            ? JSON.stringify(parsed).slice(0, 80)
+            : String(parsed);
+          console.log(`[MQTT] ${key} → ${preview}`);
+        }
 
         // Persist "reading" topic to processing_logs
         if (key === "reading") {
@@ -187,18 +224,36 @@ export function getClient(): MqttClient {
           };
           const classKey = r.weight_class ?? "system";
           const measuredWeight = r.weight ?? 0;
-          const ts = r.timestamp ?? new Date().toISOString();
+          const msgTs = r.timestamp ?? ts;
+
+          console.log(
+            `[MQTT] reading | device=${r.device_id ?? "?"} weight=${measuredWeight}g class=${classKey} sensor=${r.sensor_status ?? "OK"}`
+          );
 
           persistReading({
             classKey,
             measuredWeight,
-            timestamp: ts,
+            timestamp: msgTs,
             deviceId: r.device_id ?? null,
             sensorStatus: r.sensor_status,
+          });
+
+          // Also write a system log entry for the frontend feed
+          prisma.systemLog.create({
+            data: {
+              timestamp: msgTs,
+              source: r.device_id ?? "mqtt",
+              classKey,
+              payload: `${measuredWeight}g → ${classKey}`,
+              status: measuredWeight > 0 ? "OK" : "WARN",
+            },
+          }).catch((e) => {
+            console.error("[MQTT] SystemLog write error:", (e as Error).message);
           });
         }
       } catch {
         watchState.set(key, msg);
+        console.log(`[MQTT] ${key} → ${msg.slice(0, 80)}`);
       }
     });
 

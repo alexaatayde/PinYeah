@@ -6,6 +6,7 @@ import StatTile from "@/components/shared/StatTile";
 import { api } from "@/lib/api";
 import { classConfig } from "@/lib/classes";
 import { usePageContext } from "@/lib/pageContext";
+import { useWebSocket } from "@/lib/useWebSocket";
 import type { AuditLogEntry, ClassKey, ConveyorStation } from "@/types";
 
 export default function ProcessingLogsPage() {
@@ -49,12 +50,21 @@ export default function ProcessingLogsPage() {
     );
   }, [logs, setLogs]);
 
+  const silentRefresh = () => {
+    api<AuditLogEntry[]>("/processing-logs?limit=100")
+      .then((l) => setLogsLocal(l))
+      .catch(() => {});
+  };
+
   const refresh = () => {
     setLoading(true);
     api<AuditLogEntry[]>("/processing-logs?limit=100")
       .then((l) => { setLogsLocal(l); setLoading(false); })
       .catch(() => setLoading(false));
   };
+
+  // Auto-refresh when backend broadcasts a new processing log via WebSocket
+  const wsConnected = useWebSocket("processing-log", silentRefresh);
   // Filtering
   const filteredLogs = useMemo(() => {
     let result = logs;
@@ -281,7 +291,14 @@ export default function ProcessingLogsPage() {
         <span className="font-mono text-label-mono text-on-surface-variant">
           {stations.filter((s) => s.status === "operational").length} stations operational
         </span>
-        <span className="font-mono text-label-mono text-on-surface-variant ml-auto">
+        <span className="ml-auto flex items-center gap-2 font-mono text-label-mono text-on-surface-variant">
+          <span
+            className={`inline-block h-2 w-2 rounded-full ${wsConnected ? "bg-class-a animate-pulse" : "bg-outline-variant"}`}
+            title={wsConnected ? "Live updates active" : "Live updates disconnected"}
+          />
+          {wsConnected ? "Live" : "Offline"}
+        </span>
+        <span className="font-mono text-label-mono text-on-surface-variant">
           Showing {filteredLogs.length} of {logs.length} records
         </span>
       </div>

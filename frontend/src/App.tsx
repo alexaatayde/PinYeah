@@ -9,6 +9,7 @@ import ProcessingLogsPage from "@/pages/ProcessingLogsPage";
 import CratesPage from "@/pages/CratesPage";
 import CreateOrderPage from "@/pages/CreateOrderPage";
 import CompletedOrdersPage from "@/pages/CompletedOrdersPage";
+import WatchPage from "@/pages/WatchPage";
 import PlaceholderPage from "@/components/shared/PlaceholderPage";
 
 const router = createBrowserRouter([
@@ -25,6 +26,7 @@ const router = createBrowserRouter([
       { path: "logs", element: <SystemLogsPage /> },
       { path: "processing-logs", element: <ProcessingLogsPage /> },
       { path: "crates", element: <CratesPage /> },
+      { path: "watch", element: <WatchPage /> },
       { path: "*", element: <Navigate to="/" replace /> },
     ],
   },

@@ -24,6 +24,7 @@ router.get("/", async (req, res) => {
     grams: l.measuredWeight,
     classKey: l.classKey,
     time: l.timestamp.length > 8 ? l.timestamp.slice(-8) : l.timestamp,
+    fullTimestamp: l.timestamp,
     company: l.classIndexId ?? l.conveyorStation ?? undefined,
     orderId: orderId ?? undefined,
   }));

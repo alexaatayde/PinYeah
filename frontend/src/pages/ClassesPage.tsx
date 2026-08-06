@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { Plus, X } from "lucide-react";
+import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import PageHeader from "@/components/shared/PageHeader";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { usePageContext } from "@/lib/pageContext";
 import type { WeighLog } from "@/types";
 
@@ -10,8 +10,9 @@ interface ClassRow {
   id: number;
   name: string;
   classKey: string;
-  mateWeight: string;
-  mangoWeight: string;
+  minWeight: number;
+  maxWeight: number;
+  rangeLabel: string;
 }
 
 export default function ClassesPage() {
@@ -20,14 +21,9 @@ export default function ClassesPage() {
   const [loading, setLoading] = useState(true);
   const [editingIdx, setEditingIdx] = useState<number | null>(null);
   const [showModal, setShowModal] = useState(false);
-  const [newClass, setNewClass] = useState<ClassRow>({
-    id: 0,
-    name: "",
-    classKey: "",
-    mateWeight: "",
-    mangoWeight: "",
-  });
+  const [newClass, setNewClass] = useState({ name: "", minWeight: "", maxWeight: "" });
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     setTitle("Classes");
@@ -38,31 +34,86 @@ export default function ClassesPage() {
     api<WeighLog[]>("/weigh-logs?limit=50").then(setLogs).catch(() => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const handleAdd = () => {
+  const handleAdd = async () => {
     if (!newClass.name.trim()) {
       setError("Class name is required.");
       return;
     }
-    setRows((prev) => [...prev, { ...newClass }]);
-    setNewClass({ name: "", mateWeight: "", mangoWeight: "" });
-    setShowModal(false);
+    const minW = Number(newClass.minWeight);
+    const maxW = Number(newClass.maxWeight);
+    if (isNaN(minW) || minW <= 0) {
+      setError("Min weight must be a positive number.");
+      return;
+    }
+    if (isNaN(maxW) || maxW <= 0) {
+      setError("Max weight must be a positive number.");
+      return;
+    }
     setError("");
+    setSaving(true);
+    try {
+      const created = await api<ClassRow>("/classes", {
+        method: "POST",
+        body: JSON.stringify({ name: newClass.name.trim(), minWeight: minW, maxWeight: maxW }),
+      });
+      setRows((prev) => [...prev, created]);
+      setNewClass({ name: "", minWeight: "", maxWeight: "" });
+      setShowModal(false);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Failed to create class");
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handleEditSave = (idx: number, field: keyof ClassRow, value: string) => {
+  const handleEditSave = async (idx: number, field: keyof ClassRow, value: string) => {
+    const row = rows[idx];
+    if (!row) return;
+    const numericValue = field === "minWeight" || field === "maxWeight" ? Number(value) : value;
+
+    // Optimistic update
     setRows((prev) => {
       const updated = [...prev];
-      updated[idx] = { ...updated[idx], [field]: value };
+      updated[idx] = { ...updated[idx], [field]: numericValue };
       return updated;
     });
+
+    const body: Record<string, unknown> = { [field]: field === "name" ? value : numericValue };
+    try {
+      await api(`/classes/${row.id}`, { method: "PATCH", body: JSON.stringify(body) });
+    } catch {
+      // Revert on failure
+      setRows((prev) => {
+        const updated = [...prev];
+        updated[idx] = { ...row };
+        return updated;
+      });
+    }
+  };
+
+  const handleDelete = async (idx: number) => {
+    const row = rows[idx];
+    if (!row) return;
+    // Optimistic removal
+    setRows((prev) => prev.filter((_, i) => i !== idx));
+    try {
+      await api(`/classes/${row.id}`, { method: "DELETE" });
+    } catch {
+      // Revert on failure
+      setRows((prev) => {
+        const copy = [...prev];
+        copy.splice(idx, 0, row);
+        return copy;
+      });
+    }
   };
 
   return (
     <div>
       <PageHeader
         title="Classes"
-        subtitle="Client based classes"
-        note="can create class but cannot edit and delete"
+        subtitle="Manage weight class definitions"
+        note="Double-click a row to edit. Changes are saved to the database."
         actions={
           <Button
             onClick={() => setShowModal(true)}
@@ -80,15 +131,19 @@ export default function ClassesPage() {
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b border-outline-variant bg-surface-container">
-                <th className="w-1/3 px-6 py-3 font-mono text-label-mono uppercase tracking-wider text-on-surface-variant">
+                <th className="w-1/4 px-6 py-3 font-mono text-label-mono uppercase tracking-wider text-on-surface-variant">
                   Class Name
                 </th>
-                <th className="w-1/3 px-6 py-3 font-mono text-label-mono uppercase tracking-wider text-on-surface-variant">
-                  Mate Weight
+                <th className="w-1/4 px-6 py-3 font-mono text-label-mono uppercase tracking-wider text-on-surface-variant">
+                  Min Weight (g)
                 </th>
-                <th className="w-1/3 px-6 py-3 font-mono text-label-mono uppercase tracking-wider text-on-surface-variant">
-                  Mango Weight
+                <th className="w-1/4 px-6 py-3 font-mono text-label-mono uppercase tracking-wider text-on-surface-variant">
+                  Max Weight (g)
                 </th>
+                <th className="w-1/4 px-6 py-3 font-mono text-label-mono uppercase tracking-wider text-on-surface-variant">
+                  Range
+                </th>
+                <th className="w-12 px-2 py-3" />
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant/50">
@@ -104,8 +159,7 @@ export default function ClassesPage() {
                         type="text"
                         value={row.name}
                         onChange={(e) => handleEditSave(i, "name", e.target.value)}
-                        onBlur={() => setEditingIdx(null)}
-                        onKeyDown={(e) => e.key === "Enter" && setEditingIdx(null)}
+                        onKeyDown={(e) => { if (e.key === "Enter") setEditingIdx(null); if (e.key === "Escape") setEditingIdx(null); }}
                         autoFocus
                         className="w-full border-b border-outline-variant bg-transparent outline-none focus:border-tertiary-fixed"
                       />
@@ -118,30 +172,49 @@ export default function ClassesPage() {
                   <td className="h-16 border-l border-outline-variant/30 px-6 font-mono text-label-mono text-on-surface-variant group-hover:border-outline-variant/50">
                     {editingIdx === i ? (
                       <input
-                        type="text"
-                        value={row.mateWeight}
-                        onChange={(e) => handleEditSave(i, "mateWeight", e.target.value)}
-                        onBlur={() => setEditingIdx(null)}
-                        onKeyDown={(e) => e.key === "Enter" && setEditingIdx(null)}
+                        type="number"
+                        value={row.minWeight}
+                        onChange={(e) => handleEditSave(i, "minWeight", e.target.value)}
+                        onKeyDown={(e) => { if (e.key === "Enter") setEditingIdx(null); if (e.key === "Escape") setEditingIdx(null); }}
                         className="w-full border-b border-outline-variant bg-transparent outline-none focus:border-tertiary-fixed"
                       />
                     ) : (
-                      row.mateWeight || "—"
+                      row.minWeight ?? "—"
                     )}
                   </td>
                   <td className="h-16 border-l border-outline-variant/30 px-6 font-mono text-label-mono text-on-surface-variant group-hover:border-outline-variant/50">
                     {editingIdx === i ? (
                       <input
-                        type="text"
-                        value={row.mangoWeight}
-                        onChange={(e) => handleEditSave(i, "mangoWeight", e.target.value)}
-                        onBlur={() => setEditingIdx(null)}
-                        onKeyDown={(e) => e.key === "Enter" && setEditingIdx(null)}
+                        type="number"
+                        value={row.maxWeight}
+                        onChange={(e) => handleEditSave(i, "maxWeight", e.target.value)}
+                        onKeyDown={(e) => { if (e.key === "Enter") setEditingIdx(null); if (e.key === "Escape") setEditingIdx(null); }}
                         className="w-full border-b border-outline-variant bg-transparent outline-none focus:border-tertiary-fixed"
                       />
                     ) : (
-                      row.mangoWeight || "—"
+                      row.maxWeight ?? "—"
                     )}
+                  </td>
+                  <td className="h-16 border-l border-outline-variant/30 px-6 font-mono text-label-mono text-on-surface-variant group-hover:border-outline-variant/50">
+                    {row.rangeLabel || "—"}
+                  </td>
+                  <td className="h-16 px-2 text-center">
+                    <div className="flex items-center justify-center gap-1">
+                      <button
+                        onClick={() => setEditingIdx(editingIdx === i ? null : i)}
+                        className="text-on-surface-variant/40 hover:text-primary transition-colors"
+                        title="Edit class"
+                      >
+                        <Pencil size={16} />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(i)}
+                        className="text-on-surface-variant/40 hover:text-error transition-colors"
+                        title="Delete class"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -182,25 +255,25 @@ export default function ClassesPage() {
               </div>
               <div>
                 <label className="mb-1 block font-mono text-label-mono text-on-surface-variant">
-                  Mate Weight
+                  Min Weight (g)
                 </label>
                 <input
-                  type="text"
-                  value={newClass.mateWeight}
-                  onChange={(e) => setNewClass((c) => ({ ...c, mateWeight: e.target.value }))}
-                  placeholder="e.g. 300g"
+                  type="number"
+                  value={newClass.minWeight}
+                  onChange={(e) => setNewClass((c) => ({ ...c, minWeight: e.target.value }))}
+                  placeholder="e.g. 450"
                   className="w-full rounded-lg border border-outline-variant bg-surface px-3 py-2 font-mono text-label-mono text-on-surface outline-none focus:border-tertiary-fixed"
                 />
               </div>
               <div>
                 <label className="mb-1 block font-mono text-label-mono text-on-surface-variant">
-                  Mango Weight
+                  Max Weight (g)
                 </label>
                 <input
-                  type="text"
-                  value={newClass.mangoWeight}
-                  onChange={(e) => setNewClass((c) => ({ ...c, mangoWeight: e.target.value }))}
-                  placeholder="e.g. 200g"
+                  type="number"
+                  value={newClass.maxWeight}
+                  onChange={(e) => setNewClass((c) => ({ ...c, maxWeight: e.target.value }))}
+                  placeholder="e.g. 500"
                   className="w-full rounded-lg border border-outline-variant bg-surface px-3 py-2 font-mono text-label-mono text-on-surface outline-none focus:border-tertiary-fixed"
                 />
               </div>
@@ -212,9 +285,10 @@ export default function ClassesPage() {
               <div className="flex gap-3 pt-2">
                 <Button
                   onClick={handleAdd}
-                  className="flex-1 bg-primary text-on-primary font-mono text-label-mono"
+                  disabled={saving}
+                  className="flex-1 bg-primary text-on-primary font-mono text-label-mono disabled:opacity-50"
                 >
-                  Add Class
+                  {saving ? "Saving..." : "Add Class"}
                 </Button>
                 <Button
                   variant="outline"
