@@ -22,7 +22,7 @@ export default function SidebarNavigation({ onOpenLogs }: SidebarNavigationProps
         </div>
       </nav>
 
-      <nav className="mt-auto">
+      <nav className="mt-auto flex flex-col gap-2">
         {bottomNavigation.map((item) => (
           <SidebarItem key={item.path} item={item} />
         ))}

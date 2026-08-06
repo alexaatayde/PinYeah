@@ -9,7 +9,7 @@ interface TopBarProps {
 
 export default function TopBar({ onMenuToggle, onLogsToggle, breadcrumb, title }: TopBarProps) {
   return (
-    <header className="fixed top-0 right-0 left-0 z-40 flex h-16 items-center justify-between border-b border-outline-variant bg-surface/80 pl-4 pr-4 backdrop-blur-md md:pl-sidebar md:pr-8">
+    <header className="fixed top-0 right-0 left-0 z-40 flex h-16 items-center justify-between border-b border-outline-variant bg-surface/80 pl-4 pr-4 backdrop-blur-md md:pl-[calc(var(--spacing-sidebar)+2rem)] md:pr-8">
       <div className="flex items-center gap-4">
         {/* Mobile hamburger */}
         <button

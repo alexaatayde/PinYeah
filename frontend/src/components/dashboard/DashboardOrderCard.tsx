@@ -11,7 +11,7 @@ export default function DashboardOrderCard({ order }: DashboardOrderCardProps) {
 
   return (
     <div
-      className={`min-w-[280px] flex flex-col justify-between rounded-lg border border-outline-variant bg-surface-container-lowest p-6 shadow-sm snap-start relative overflow-hidden group hover:border-outline transition-colors cursor-pointer ${
+      className={`min-w-[280px] flex flex-col justify-between rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm snap-start relative overflow-hidden group hover:border-outline transition-colors cursor-pointer ${
         isDimmed ? "opacity-70 hover:opacity-100" : ""
       }`}
     >

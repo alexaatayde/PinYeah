@@ -34,7 +34,7 @@ export default function OrderCard({ order }: OrderCardProps) {
       <div className="flex items-start justify-between">
         <StatusPill label={statusLabel} />
         <DropdownMenu>
-          <DropdownMenuTrigger className="text-on-surface-variant opacity-0 transition-opacity group-hover:opacity-100">
+          <DropdownMenuTrigger className="rounded-full p-1 text-on-surface-variant opacity-0 transition-all hover:bg-surface-container-high group-hover:opacity-100">
             <MoreVertical size={20} />
           </DropdownMenuTrigger>
           <DropdownMenuContent>
@@ -47,8 +47,8 @@ export default function OrderCard({ order }: OrderCardProps) {
       </div>
 
       {/* Icon placeholder */}
-      <div className="flex flex-1 items-center justify-center py-8">
-        <Package size={48} className="text-surface-container-highest" />
+      <div className="flex flex-1 items-center justify-center py-4">
+        <Package size={40} className="text-surface-container-highest" />
       </div>
 
       {/* Footer: company + QTY + class */}

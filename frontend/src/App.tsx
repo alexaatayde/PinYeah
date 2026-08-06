@@ -5,6 +5,7 @@ import OrdersPage from "@/pages/OrdersPage";
 import OrderDetailsPage from "@/pages/OrderDetailsPage";
 import ClassesPage from "@/pages/ClassesPage";
 import SystemLogsPage from "@/pages/SystemLogsPage";
+import WatchPage from "@/pages/WatchPage";
 import PlaceholderPage from "@/components/shared/PlaceholderPage";
 import { weighLogs, ordersWeighLogs, orderDetailsWeighLogs } from "@/data/mockData";
 
@@ -57,6 +58,11 @@ function App() {
         {/* System Logs — no right panel */}
         <Route element={<AppLayout showLogsPanel={false} />}>
           <Route path="/logs" element={<SystemLogsPage />} />
+        </Route>
+
+        {/* Watch — no right panel */}
+        <Route element={<AppLayout showLogsPanel={false} />}>
+          <Route path="/watch" element={<WatchPage />} />
         </Route>
 
         {/* Catch-all */}

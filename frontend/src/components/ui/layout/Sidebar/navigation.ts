@@ -6,6 +6,7 @@ import {
   Settings,
   Terminal,
   PanelRight,
+  Radio,
 } from "lucide-react";
 
 export interface NavigationItem {
@@ -25,6 +26,11 @@ export const mainNavigation: NavigationItem[] = [
     title: "Orders",
     path: "/orders",
     icon: ClipboardList,
+  },
+  {
+    title: "Watch",
+    path: "/watch",
+    icon: Radio,
   },
   {
     title: "Classes",

@@ -41,7 +41,7 @@ export default function OrdersPage() {
               placeholder="search..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="border-none bg-transparent pl-9 focus-visible:ring-0"
+              className="border border-transparent bg-transparent pl-9 focus-visible:ring-0"
             />
           </div>
 
@@ -51,20 +51,20 @@ export default function OrdersPage() {
           <div className="flex rounded border border-outline-variant bg-surface-container p-0.5">
             <button
               onClick={() => setViewMode("grid")}
-              className={`rounded p-1 transition-colors ${
+              className={`rounded border p-1 transition-colors ${
                 viewMode === "grid"
-                  ? "bg-surface-container-lowest text-on-surface shadow-sm border border-outline-variant"
-                  : "text-on-surface-variant hover:bg-surface-container"
+                  ? "border-outline-variant bg-surface-container-lowest text-on-surface shadow-sm"
+                  : "border-transparent text-on-surface-variant hover:bg-surface-container"
               }`}
             >
               <Grid3X3 size={18} />
             </button>
             <button
               onClick={() => setViewMode("list")}
-              className={`rounded p-1 transition-colors ${
+              className={`rounded border p-1 transition-colors ${
                 viewMode === "list"
-                  ? "bg-surface-container-lowest text-on-surface shadow-sm border border-outline-variant"
-                  : "text-on-surface-variant hover:bg-surface-container"
+                  ? "border-outline-variant bg-surface-container-lowest text-on-surface shadow-sm"
+                  : "border-transparent text-on-surface-variant hover:bg-surface-container"
               }`}
             >
               <List size={18} />

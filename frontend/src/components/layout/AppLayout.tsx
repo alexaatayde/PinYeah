@@ -34,7 +34,7 @@ function AppLayoutInner() {
         title={title}
       />
 
-      <main className={`min-h-screen pt-16 pb-12 overflow-x-hidden md:ml-sidebar`}>
+      <main className={`min-h-screen pt-16 pb-12 overflow-x-hidden px-4 md:ml-sidebar md:px-8`}>
         <Outlet />
       </main>
 

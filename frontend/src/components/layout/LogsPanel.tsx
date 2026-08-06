@@ -32,12 +32,12 @@ export default function LogsPanel({ logs, open, onClose }: LogsPanelProps) {
         `}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-outline-variant bg-surface-container-highest px-5 py-4">
+        <div className="flex items-center justify-between border-b border-outline-variant bg-surface-container-highest px-4 py-4">
           <div>
             <h2 className="font-mono text-label-mono font-bold tracking-widest text-on-surface-variant uppercase">
               LOGS
             </h2>
-            <p className="mt-0.5 font-mono text-[10px] text-on-surface-variant/70">
+            <p className="mt-0.5 font-mono text-label-mono text-on-surface-variant/70">
               Live system activity
             </p>
           </div>
@@ -66,16 +66,16 @@ export default function LogsPanel({ logs, open, onClose }: LogsPanelProps) {
                   className="w-1 shrink-0"
                   style={{ backgroundColor: cfg?.hex ?? "#76777d" }}
                 />
-                <div className="flex flex-1 items-start justify-between p-2.5 pl-3">
+                <div className="flex flex-1 items-start justify-between p-3 pl-3">
                   <div>
-                    <p className="font-mono text-[13px] font-semibold leading-tight text-on-surface">
+                    <p className="font-mono text-label-mono font-semibold leading-tight text-on-surface">
                       {isSystemLog ? "System Check" : `${log.grams} grams`}
                     </p>
-                    <p className="mt-1 font-mono text-[10px] text-on-surface-variant">
+                    <p className="mt-1 font-mono text-label-mono text-on-surface-variant">
                       {cfg?.label ?? (log.company ?? "System")}
                     </p>
                   </div>
-                  <span className="font-mono text-[10px] text-on-surface-variant/60">
+                  <span className="font-mono text-label-mono text-on-surface-variant/60">
                     {log.time}
                   </span>
                 </div>

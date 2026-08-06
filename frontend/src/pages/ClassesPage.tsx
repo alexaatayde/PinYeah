@@ -47,15 +47,15 @@ export default function ClassesPage() {
               {classesRows.map((row, i) => (
                 <tr
                   key={i}
-                  className="transition-colors hover:bg-surface-container-low group"
+                  className="border-b border-outline-variant/30 transition-colors hover:bg-surface-container-low group"
                 >
-                  <td className="h-16 px-6 font-sans text-body-base text-on-surface">
+                  <td className="px-6 py-3 font-sans text-body-base text-on-surface">
                     {row.name}
                   </td>
-                  <td className="h-16 border-l border-outline-variant/30 px-6 font-mono text-label-mono text-on-surface-variant group-hover:border-outline-variant/50">
+                  <td className="border-l border-outline-variant/30 px-6 py-3 font-mono text-label-mono text-on-surface-variant group-hover:border-outline-variant/50">
                     {row.mateWeight}
                   </td>
-                  <td className="h-16 border-l border-outline-variant/30 px-6 font-mono text-label-mono text-on-surface-variant group-hover:border-outline-variant/50">
+                  <td className="border-l border-outline-variant/30 px-6 py-3 font-mono text-label-mono text-on-surface-variant group-hover:border-outline-variant/50">
                     {row.mangoWeight}
                   </td>
                 </tr>

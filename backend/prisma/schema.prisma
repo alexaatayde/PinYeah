@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ── Enums ──
+
+model Order {
+  id           String   @id
+  company      String
+  classKey     String
+  title        String?
+  qtyProcessed Int      @default(0)
+  qtyTarget    Int
+  dueLabel     String
+  status       String   @default("pending")
+  urgent       Boolean  @default(false)
+  startedLabel String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  orderClasses OrderClass[]
+  activities   OrderActivity[]
+  weighLogs    WeighLog[]
+}
+
+model OrderClass {
+  id        Int    @id @default(autoincrement())
+  orderId   String
+  order     Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  classKey  String
+  name      String
+  tolerance String
+  range     String
+  target    Int
+
+  @@unique([orderId, classKey])
+}
+
+model OrderActivity {
+  id       Int      @id @default(autoincrement())
+  orderId  String
+  order    Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  time     DateTime @default(now())
+  event    String
+  details  String
+  operator String
+  tone     String
+
+  @@index([orderId, time])
+}
+
+model Device {
+  id         String   @id
+  classKey   String
+  grams      Int
+  lastReadAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model WeighLog {
+  id       Int      @id @default(autoincrement())
+  orderId  String?
+  order    Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  grams    Int
+  classKey String
+  time     DateTime @default(now())
+  company  String?
+
+  @@index([time])
+  @@index([orderId])
+}
+
+model ClassDefinition {
+  id               Int      @id @default(autoincrement())
+  name             String
+  classKey         String?
+  mateWeightGrams  Int
+  mangoWeightGrams Int
+  createdAt        DateTime @default(now())
+}
+
+model SystemLog {
+  id        Int      @id @default(autoincrement())
+  timestamp DateTime @default(now())
+  source    String
+  classKey  String
+  payload   String
+  status    String
+
+  @@index([timestamp])
+}

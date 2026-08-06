@@ -1,0 +1,8 @@
+import "dotenv/config";
+
+export const config = {
+  port: parseInt(process.env.PORT ?? "3001", 10),
+  databaseUrl: process.env.DATABASE_URL ?? "file:./dev.db",
+  corsOrigin: process.env.CORS_ORIGIN ?? "http://localhost:5173",
+  mqttBrokerUrl: process.env.MQTT_BROKER_URL ?? "mqtt://localhost:1883",
+};

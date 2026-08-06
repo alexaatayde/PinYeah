@@ -11,13 +11,13 @@ export default function WeightDistributionChart() {
 
   return (
     <div
-      className="relative flex min-h-[250px] flex-1 items-center justify-center overflow-hidden rounded-lg border border-outline-variant bg-surface p-4"
+      className="relative flex min-h-[250px] flex-1 items-center justify-center overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm"
       role="img"
       aria-label="Weight distribution of 6,820 processed units, median 224.5g"
     >
       {/* Bar chart — decorative, aria-hidden */}
       <div
-        className="absolute bottom-0 left-0 flex h-full w-full items-end gap-[2px] px-4 opacity-80"
+        className="absolute bottom-0 left-0 flex h-full w-full items-end gap-1 px-4 opacity-80"
         aria-hidden="true"
       >
         {bars.map((bar, i) => (

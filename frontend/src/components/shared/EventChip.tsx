@@ -27,7 +27,7 @@ export default function EventChip({ event, tone }: EventChipProps) {
   const s = toneStyles[tone];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 font-mono text-[10px] ${s.bg} ${s.text}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 font-mono text-label-mono ${s.bg} ${s.text}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} />
       {event}

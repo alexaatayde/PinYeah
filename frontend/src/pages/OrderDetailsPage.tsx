@@ -110,7 +110,7 @@ export default function OrderDetailsPage() {
               return (
                 <div
                   key={cls.classKey}
-                  className="flex items-center justify-between rounded border border-outline-variant bg-surface p-3 transition-colors hover:bg-surface-container-low"
+                  className="flex items-center justify-between rounded border border-outline-variant bg-surface p-4 transition-colors hover:bg-surface-container-low"
                 >
                   <div className="flex items-center gap-3">
                     <div
@@ -158,10 +158,10 @@ export default function OrderDetailsPage() {
               Order Activity Logs
             </h2>
             <div className="flex gap-2">
-              <button className="rounded border border-transparent p-1.5 text-on-surface-variant transition-all hover:border-outline-variant hover:bg-surface-container-low">
+              <button className="rounded border border-transparent p-2 text-on-surface-variant transition-all hover:border-outline-variant hover:bg-surface-container-low">
                 <Filter size={20} />
               </button>
-              <button className="rounded border border-transparent p-1.5 text-on-surface-variant transition-all hover:border-outline-variant hover:bg-surface-container-low">
+              <button className="rounded border border-transparent p-2 text-on-surface-variant transition-all hover:border-outline-variant hover:bg-surface-container-low">
                 <Download size={20} />
               </button>
             </div>

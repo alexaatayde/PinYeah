@@ -16,10 +16,10 @@ export default function DeviceCard({ device }: DeviceCardProps) {
       />
       <div className="flex h-full flex-col items-center justify-center p-6 text-center">
         <div className="mb-6 flex w-full items-center justify-between">
-          <span className="font-mono text-label-mono text-on-surface-variant opacity-60">
+          <span className="font-mono text-label-mono text-on-surface-variant">
             {device.timestamp}
           </span>
-          <span className="font-mono text-label-mono text-on-surface-variant opacity-60">
+          <span className="font-mono text-label-mono text-on-surface-variant">
             {device.id}
           </span>
         </div>

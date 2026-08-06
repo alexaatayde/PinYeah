@@ -17,7 +17,7 @@ export default function DashboardPage() {
     <div>
       {/* Pending Order Alert */}
       {alertVisible && (
-        <div className="mb-8 flex items-center justify-between rounded-lg border border-outline-variant bg-surface-container-lowest p-4 shadow-sm">
+        <div className="mb-8 flex items-center justify-between rounded-lg border border-outline-variant bg-surface-container-lowest p-4 shadow-sm border-l-4 border-l-class-b">
           <div className="flex items-center gap-3">
             <Info size={20} className="text-class-b" />
             <span className="font-sans text-body-base font-medium text-on-surface">
@@ -53,7 +53,7 @@ export default function DashboardPage() {
           ))}
         </div>
 
-        <hr className="mt-8 border-t border-dashed border-outline-variant" />
+        <hr className="mt-8 border-t border-outline-variant" />
       </section>
 
       {/* Devices Section */}
