@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import type { Order } from "@/types";
 import ClassPill from "@/components/shared/ClassPill";
 
@@ -10,7 +11,8 @@ export default function DashboardOrderCard({ order }: DashboardOrderCardProps) {
   const isDimmed = order.dueLabel === "Oct 28";
 
   return (
-    <div
+    <Link
+      to={`/orders/${order.id}`}
       className={`min-w-[280px] flex flex-col justify-between rounded-lg border border-outline-variant bg-surface-container-lowest p-6 shadow-sm snap-start relative overflow-hidden group hover:border-outline transition-colors cursor-pointer ${
         isDimmed ? "opacity-70 hover:opacity-100" : ""
       }`}
@@ -47,6 +49,6 @@ export default function DashboardOrderCard({ order }: DashboardOrderCardProps) {
         </span>
         <ClassPill classKey={order.classKey} />
       </div>
-    </div>
+    </Link>
   );
 }

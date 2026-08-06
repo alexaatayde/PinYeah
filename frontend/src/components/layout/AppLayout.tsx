@@ -1,20 +1,15 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { useState } from "react";
 import Sidebar from "@/components/ui/layout/Sidebar/Sidebar";
 import TopBar from "@/components/layout/TopBar";
 import LogsPanel from "@/components/layout/LogsPanel";
 import { PageProvider, usePageContext } from "@/lib/pageContext";
-import type { WeighLog } from "@/types";
 
-interface AppLayoutProps {
-  showLogsPanel?: boolean;
-  defaultLogs?: WeighLog[];
-}
-
-function AppLayoutInner() {
+function LayoutShell() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [logsOpen, setLogsOpen] = useState(false);
   const { breadcrumb, title, logs, showLogsPanel } = usePageContext();
+  const { pathname } = useLocation();
 
   return (
     <div className="min-h-screen bg-background">
@@ -26,18 +21,20 @@ function AppLayoutInner() {
           setSidebarOpen(false);
         }}
       />
-
       <TopBar
         onMenuToggle={() => setSidebarOpen(!sidebarOpen)}
         onLogsToggle={() => setLogsOpen(!logsOpen)}
         breadcrumb={breadcrumb}
         title={title}
       />
-
-      <main className={`min-h-screen pt-16 pb-12 overflow-x-hidden md:ml-sidebar`}>
+      <main
+        key={pathname}
+        className={`min-h-screen pt-16 pb-12 overflow-x-hidden md:ml-sidebar px-gutter lg:px-container-padding ${
+          showLogsPanel ? "xl:mr-logs" : ""
+        }`}
+      >
         <Outlet />
       </main>
-
       {showLogsPanel && (
         <LogsPanel
           logs={(logs ?? []).map((l, i) => ({ ...l, index: i }))}
@@ -49,10 +46,10 @@ function AppLayoutInner() {
   );
 }
 
-export default function AppLayout({ showLogsPanel = true, defaultLogs }: AppLayoutProps) {
+export default function AppLayout() {
   return (
-    <PageProvider defaultLogs={defaultLogs} showLogsPanel={showLogsPanel}>
-      <AppLayoutInner />
+    <PageProvider>
+      <LayoutShell />
     </PageProvider>
   );
 }

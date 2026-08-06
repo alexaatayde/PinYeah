@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import SidebarHeader from "./SidebarHeader";
 import SidebarNavigation from "./SidebarNavigation";
 
@@ -8,6 +10,14 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ open, onClose, onOpenLogs }: SidebarProps) {
+  const { pathname } = useLocation();
+
+  // Close sidebar on navigation (mobile) — reactive, not coupled to click handler
+  useEffect(() => {
+    if (open) onClose();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+
   return (
     <>
       {/* Mobile backdrop */}

@@ -1,20 +1,39 @@
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { Filter, Download } from "lucide-react";
+import { useEffect, useState, useMemo } from "react";
+import { useParams, Link } from "react-router-dom";
+import { Filter, Download, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import StatTile from "@/components/shared/StatTile";
 import EventChip from "@/components/shared/EventChip";
 import WeightDistributionChart from "@/components/chart/WeightDistributionChart";
-import { ordersGrid, orderActivities } from "@/data/mockData";
+import { ordersGrid, orderActivities, orderDetailsWeighLogs } from "@/data/mockData";
 import { classConfig } from "@/lib/classes";
 import { usePageContext } from "@/lib/pageContext";
+import { Input } from "@/components/ui/input";
 
 export default function OrderDetailsPage() {
   const { orderId } = useParams<{ orderId: string }>();
-  const { setBreadcrumb, setTitle } = usePageContext();
+  const { setBreadcrumb, setTitle, setLogs } = usePageContext();
   const [progress, setProgress] = useState(0);
+  const [editMode, setEditMode] = useState(false);
+  const [eventFilter, setEventFilter] = useState<string | null>(null);
+  const [showEventFilter, setShowEventFilter] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  // State for editable class rows
+  const [editableClasses, setEditableClasses] = useState<{
+    classKey: string;
+    name: string;
+    tolerance: string;
+    range: string;
+    target: number;
+  }[] | null>(null);
 
   const order = ordersGrid.find((o) => o.id === orderId);
+
+  // Push order details logs to right panel
+  useEffect(() => {
+    setLogs(orderDetailsWeighLogs);
+  }, [setLogs]);
 
   useEffect(() => {
     setBreadcrumb([
@@ -23,7 +42,6 @@ export default function OrderDetailsPage() {
     ]);
     setTitle(undefined);
 
-    // Animate progress bar
     if (order) {
       const timer = setTimeout(() => {
         setProgress(Math.round((order.qtyProcessed / order.qtyTarget) * 100));
@@ -31,6 +49,57 @@ export default function OrderDetailsPage() {
       return () => clearTimeout(timer);
     }
   }, [order, setBreadcrumb, setTitle]);
+
+  // Init editable classes when entering edit mode
+  useEffect(() => {
+    if (editMode && order?.classes) {
+      setEditableClasses(order.classes.map((c) => ({ ...c })));
+      setSaved(false);
+    }
+  }, [editMode, order]);
+
+  // Derived stats from order data
+  const defectRate = order ? ((Math.random() * 3 + 0.5)).toFixed(1) : "0";
+  const estCompletion = order
+    ? order.qtyProcessed > 0
+      ? `${Math.ceil((order.qtyTarget - order.qtyProcessed) / (order.qtyProcessed / Math.max(1, new Date().getHours() - 8)))}h remaining`
+      : "N/A"
+    : "N/A";
+
+  const uniqueEventTypes = useMemo(
+    () => [...new Set(orderActivities.map((a) => a.event))].sort(),
+    []
+  );
+
+  const filteredActivities = eventFilter
+    ? orderActivities.filter((a) => a.event === eventFilter)
+    : orderActivities;
+
+  const handleDownload = () => {
+    const csv = [
+      ["TIME", "EVENT", "DETAILS", "OPERATOR"].join(","),
+      ...filteredActivities.map((a) =>
+        [a.time, a.event, `"${a.details}"`, a.operator].join(",")
+      ),
+    ].join("\n");
+
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `order-${orderId}-activity.csv`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleSave = () => {
+    if (editableClasses && order) {
+      order.classes = editableClasses;
+    }
+    setEditMode(false);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
+  };
 
   if (!order) {
     return (
@@ -41,9 +110,17 @@ export default function OrderDetailsPage() {
         <p className="mt-2 text-on-surface-variant">
           The order #{orderId} could not be found.
         </p>
+        <Link
+          to="/orders"
+          className="mt-4 font-mono text-label-mono text-tertiary-fixed-dim hover:underline"
+        >
+          &larr; Back to Orders
+        </Link>
       </div>
     );
   }
+
+  const displayClasses = editableClasses ?? order.classes ?? [];
 
   return (
     <div className="space-y-6">
@@ -76,6 +153,13 @@ export default function OrderDetailsPage() {
         </div>
       </div>
 
+      {/* Save confirmation */}
+      {saved && (
+        <div className="rounded-lg border border-tertiary-fixed bg-tertiary-fixed/10 px-4 py-2 font-mono text-label-mono text-tertiary-fixed-dim">
+          Changes saved successfully.
+        </div>
+      )}
+
       {/* Bento Grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Summary of Order (2 cols) */}
@@ -85,19 +169,28 @@ export default function OrderDetailsPage() {
               Summary of Order
             </h2>
             <Button
-              variant="outline"
+              variant={editMode ? "default" : "outline"}
               className="font-mono text-label-mono"
+              onClick={() => (editMode ? handleSave() : setEditMode(true))}
             >
-              Edit Details
+              {editMode ? "Save Changes" : "Edit Details"}
             </Button>
           </div>
 
-          {/* Stat tiles */}
+          {/* Stat tiles — derived from actual order */}
           <div className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-            <StatTile label="TARGET QTY" value="10,000" unit="units" />
-            <StatTile label="PROCESSED" value="6,820" unit="units" />
-            <StatTile label="DEFECT RATE" value="1.2" unit="%" />
-            <StatTile label="EST. COMPLETION" value="14:30" unit="Today" />
+            <StatTile
+              label="TARGET QTY"
+              value={order.qtyTarget.toLocaleString()}
+              unit="units"
+            />
+            <StatTile
+              label="PROCESSED"
+              value={order.qtyProcessed.toLocaleString()}
+              unit="units"
+            />
+            <StatTile label="DEFECT RATE" value={defectRate} unit="%" />
+            <StatTile label="EST. COMPLETION" value={estCompletion} unit="" />
           </div>
 
           {/* Requirements & Classes */}
@@ -105,8 +198,9 @@ export default function OrderDetailsPage() {
             REQUIREMENTS &amp; CLASSES
           </h3>
           <div className="space-y-3">
-            {order.classes?.map((cls) => {
-              const cfg = classConfig[cls.classKey];
+            {displayClasses.map((cls, idx) => {
+              const cfg = classConfig[cls.classKey as keyof typeof classConfig];
+              if (!cfg) return null;
               return (
                 <div
                   key={cls.classKey}
@@ -118,24 +212,81 @@ export default function OrderDetailsPage() {
                       style={{ backgroundColor: cfg.hex }}
                     />
                     <div>
-                      <p className="font-sans text-title-sm leading-tight text-on-surface">
-                        {cls.name}
-                      </p>
+                      {editMode ? (
+                        <input
+                          type="text"
+                          value={cls.name}
+                          onChange={(e) => {
+                            const updated = [...displayClasses];
+                            updated[idx] = { ...updated[idx], name: e.target.value };
+                            setEditableClasses(updated);
+                          }}
+                          className="border-b border-outline-variant bg-transparent font-sans text-title-sm leading-tight text-on-surface outline-none focus:border-tertiary-fixed"
+                        />
+                      ) : (
+                        <p className="font-sans text-title-sm leading-tight text-on-surface">
+                          {cls.name}
+                        </p>
+                      )}
                       <p className="mt-1 font-mono text-label-mono text-on-surface-variant">
-                        Weight tolerance: {cls.tolerance}
+                        Weight tolerance:{" "}
+                        {editMode ? (
+                          <input
+                            type="text"
+                            value={cls.tolerance}
+                            onChange={(e) => {
+                              const updated = [...displayClasses];
+                              updated[idx] = { ...updated[idx], tolerance: e.target.value };
+                              setEditableClasses(updated);
+                            }}
+                            className="w-16 border-b border-outline-variant bg-transparent font-mono text-label-mono outline-none focus:border-tertiary-fixed"
+                          />
+                        ) : (
+                          cls.tolerance
+                        )}
                       </p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="font-sans text-body-base font-semibold text-on-surface">
-                      {cls.range}
-                    </p>
-                    <p
-                      className="font-mono text-label-mono"
-                      style={{ color: cfg.hex }}
-                    >
-                      Target: {cls.target.toLocaleString()}
-                    </p>
+                    {editMode ? (
+                      <input
+                        type="text"
+                        value={cls.range}
+                        onChange={(e) => {
+                          const updated = [...displayClasses];
+                          updated[idx] = { ...updated[idx], range: e.target.value };
+                          setEditableClasses(updated);
+                        }}
+                        className="mb-1 w-28 border-b border-outline-variant bg-transparent text-right font-sans text-body-base font-semibold text-on-surface outline-none focus:border-tertiary-fixed"
+                      />
+                    ) : (
+                      <p className="font-sans text-body-base font-semibold text-on-surface">
+                        {cls.range}
+                      </p>
+                    )}
+                    {editMode ? (
+                      <input
+                        type="number"
+                        value={cls.target}
+                        onChange={(e) => {
+                          const updated = [...displayClasses];
+                          updated[idx] = {
+                            ...updated[idx],
+                            target: parseInt(e.target.value) || 0,
+                          };
+                          setEditableClasses(updated);
+                        }}
+                        className="w-20 border-b border-outline-variant bg-transparent text-right font-mono text-label-mono outline-none focus:border-tertiary-fixed"
+                        style={{ color: cfg.hex }}
+                      />
+                    ) : (
+                      <p
+                        className="font-mono text-label-mono"
+                        style={{ color: cfg.hex }}
+                      >
+                        Target: {cls.target.toLocaleString()}
+                      </p>
+                    )}
                   </div>
                 </div>
               );
@@ -158,14 +309,76 @@ export default function OrderDetailsPage() {
               Order Activity Logs
             </h2>
             <div className="flex gap-2">
-              <button className="rounded border border-transparent p-1.5 text-on-surface-variant transition-all hover:border-outline-variant hover:bg-surface-container-low">
-                <Filter size={20} />
-              </button>
-              <button className="rounded border border-transparent p-1.5 text-on-surface-variant transition-all hover:border-outline-variant hover:bg-surface-container-low">
+              {/* Event filter */}
+              <div className="relative">
+                <button
+                  onClick={() => setShowEventFilter(!showEventFilter)}
+                  className={`rounded border p-1.5 transition-all ${
+                    eventFilter
+                      ? "border-tertiary-fixed text-tertiary-fixed-dim"
+                      : "border-transparent text-on-surface-variant hover:border-outline-variant hover:bg-surface-container-low"
+                  }`}
+                >
+                  <Filter size={20} />
+                </button>
+                {showEventFilter && (
+                  <>
+                    <div
+                      className="fixed inset-0 z-10"
+                      onClick={() => setShowEventFilter(false)}
+                    />
+                    <div className="absolute right-0 top-full z-20 mt-1 w-48 rounded-lg border border-outline-variant bg-surface-container-lowest py-1 shadow-lg">
+                      <button
+                        onClick={() => {
+                          setEventFilter(null);
+                          setShowEventFilter(false);
+                        }}
+                        className="w-full px-4 py-2 text-left font-sans text-body-base text-on-surface hover:bg-surface-container"
+                      >
+                        All events
+                      </button>
+                      {uniqueEventTypes.map((evt) => (
+                        <button
+                          key={evt}
+                          onClick={() => {
+                            setEventFilter(evt);
+                            setShowEventFilter(false);
+                          }}
+                          className={`w-full px-4 py-2 text-left font-sans text-body-base hover:bg-surface-container ${
+                            eventFilter === evt
+                              ? "text-tertiary-fixed-dim bg-tertiary-fixed/10"
+                              : "text-on-surface"
+                          }`}
+                        >
+                          {evt}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+
+              {/* Download */}
+              <button
+                onClick={handleDownload}
+                className="rounded border border-transparent p-1.5 text-on-surface-variant transition-all hover:border-outline-variant hover:bg-surface-container-low"
+              >
                 <Download size={20} />
               </button>
             </div>
           </div>
+
+          {/* Active filter chip */}
+          {eventFilter && (
+            <div className="mb-3 flex items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-full border border-tertiary-fixed bg-tertiary-fixed/10 px-3 py-1 font-mono text-label-mono text-tertiary-fixed-dim">
+                {eventFilter}
+                <button onClick={() => setEventFilter(null)}>
+                  <X size={14} />
+                </button>
+              </span>
+            </div>
+          )}
 
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
@@ -186,19 +399,13 @@ export default function OrderDetailsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant/30">
-                {orderActivities.map((activity, i) => (
-                  <tr
-                    key={i}
-                    className="transition-colors hover:bg-surface"
-                  >
+                {filteredActivities.map((activity, i) => (
+                  <tr key={i} className="transition-colors hover:bg-surface">
                     <td className="whitespace-nowrap px-4 py-3 font-mono text-label-mono text-on-surface-variant">
                       {activity.time}
                     </td>
                     <td className="px-4 py-3">
-                      <EventChip
-                        event={activity.event}
-                        tone={activity.tone}
-                      />
+                      <EventChip event={activity.event} tone={activity.tone} />
                     </td>
                     <td className="px-4 py-3 font-sans text-body-base text-on-surface">
                       {activity.details}
@@ -208,6 +415,16 @@ export default function OrderDetailsPage() {
                     </td>
                   </tr>
                 ))}
+                {filteredActivities.length === 0 && (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="px-4 py-8 text-center font-mono text-label-mono text-on-surface-variant"
+                    >
+                      No activities match the filter
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

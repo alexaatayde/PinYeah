@@ -20,10 +20,14 @@ export default function OrderCard({ order }: OrderCardProps) {
         : "Pending";
 
   return (
-    <Link
-      to={`/orders/${order.id}`}
-      className="relative flex flex-col gap-4 overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest p-6 transition-colors hover:border-tertiary-fixed group"
-    >
+    <div className="relative flex flex-col gap-4 overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest p-6 transition-colors hover:border-tertiary-fixed group">
+      {/* Clickable overlay — navigates to detail */}
+      <Link
+        to={`/orders/${order.id}`}
+        className="absolute inset-0 z-0"
+        aria-label={`View order ${order.id}`}
+      />
+
       {/* Top color strip */}
       <div
         className="absolute top-0 left-0 h-1 w-full"
@@ -31,28 +35,36 @@ export default function OrderCard({ order }: OrderCardProps) {
       />
 
       {/* Header: status + kebab */}
-      <div className="flex items-start justify-between">
+      <div className="relative z-10 flex items-start justify-between">
         <StatusPill label={statusLabel} />
         <DropdownMenu>
           <DropdownMenuTrigger className="text-on-surface-variant opacity-0 transition-opacity group-hover:opacity-100">
             <MoreVertical size={20} />
           </DropdownMenuTrigger>
           <DropdownMenuContent>
-            <DropdownMenuItem>View details</DropdownMenuItem>
-            <DropdownMenuItem>Edit order</DropdownMenuItem>
+            <DropdownMenuItem>
+              <Link to={`/orders/${order.id}`} className="w-full text-left">
+                View details
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => alert(`Edit order ${order.id}`)}>
+              Edit order
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>Cancel order</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => alert(`Cancel order ${order.id}`)}>
+              Cancel order
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
 
       {/* Icon placeholder */}
-      <div className="flex flex-1 items-center justify-center py-8">
+      <div className="relative z-10 flex flex-1 items-center justify-center py-8">
         <Package size={48} className="text-surface-container-highest" />
       </div>
 
       {/* Footer: company + QTY + class */}
-      <div className="flex flex-col gap-1">
+      <div className="relative z-10 flex flex-col gap-1">
         <h3 className="truncate font-sans text-title-sm text-on-surface">
           {order.company}
         </h3>
@@ -63,6 +75,6 @@ export default function OrderCard({ order }: OrderCardProps) {
           <ClassPill classKey={order.classKey} />
         </div>
       </div>
-    </Link>
+    </div>
   );
 }

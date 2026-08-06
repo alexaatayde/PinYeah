@@ -1,24 +1,37 @@
-import { useState } from "react";
-import { Search, Grid3X3, List, Filter, Plus } from "lucide-react";
+import { useEffect, useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
+import { Search, Grid3X3, List, Filter, Plus, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import OrderCard from "@/components/orders/OrderCard";
-import { ordersGrid } from "@/data/mockData";
+import { ordersGrid, ordersWeighLogs } from "@/data/mockData";
 import { usePageContext } from "@/lib/pageContext";
 
 export default function OrdersPage() {
   const [search, setSearch] = useState("");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const { setTitle } = usePageContext();
+  const [companyFilter, setCompanyFilter] = useState<string | null>(null);
+  const [showFilter, setShowFilter] = useState(false);
+  const { setTitle, setLogs } = usePageContext();
+  const navigate = useNavigate();
 
-  useState(() => {
+  useEffect(() => {
     setTitle("Orders");
-  });
+    setLogs(ordersWeighLogs);
+  }, [setTitle, setLogs]);
 
-  const filtered = ordersGrid.filter(
-    (o) =>
-      o.company.toLowerCase().includes(search.toLowerCase()) ||
-      o.id.toLowerCase().includes(search.toLowerCase())
+  // Unique list of companies for the filter
+  const companies = useMemo(
+    () => [...new Set(ordersGrid.map((o) => o.company))].sort(),
+    []
   );
+
+  const filtered = ordersGrid.filter((o) => {
+    const matchesSearch =
+      o.company.toLowerCase().includes(search.toLowerCase()) ||
+      o.id.toLowerCase().includes(search.toLowerCase());
+    const matchesCompany = companyFilter ? o.company === companyFilter : true;
+    return matchesSearch && matchesCompany;
+  });
 
   return (
     <div>
@@ -73,13 +86,88 @@ export default function OrdersPage() {
 
           <div className="mx-1 h-6 w-px bg-outline-variant" />
 
-          {/* Filter button */}
-          <button className="flex items-center gap-2 rounded border border-transparent px-3 py-1.5 font-sans text-body-base text-on-surface-variant transition-colors hover:border-outline-variant hover:bg-surface-container">
-            <span>Filter by company</span>
-            <Filter size={14} />
-          </button>
+          {/* Filter by company — dropdown */}
+          <div className="relative">
+            <button
+              onClick={() => setShowFilter(!showFilter)}
+              className={`flex items-center gap-2 rounded border px-3 py-1.5 font-sans text-body-base transition-colors ${
+                companyFilter
+                  ? "border-tertiary-fixed bg-tertiary-fixed/10 text-tertiary-fixed-dim"
+                  : "border-transparent text-on-surface-variant hover:border-outline-variant hover:bg-surface-container"
+              }`}
+            >
+              <span>{companyFilter ? companyFilter : "Filter by company"}</span>
+              {companyFilter ? (
+                <X
+                  size={14}
+                  className="ml-1"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setCompanyFilter(null);
+                  }}
+                />
+              ) : (
+                <Filter size={14} />
+              )}
+            </button>
+
+            {showFilter && (
+              <>
+                {/* backdrop */}
+                <div
+                  className="fixed inset-0 z-10"
+                  onClick={() => setShowFilter(false)}
+                />
+                <div className="absolute right-0 top-full z-20 mt-1 w-56 rounded-lg border border-outline-variant bg-surface-container-lowest py-1 shadow-lg">
+                  <button
+                    onClick={() => {
+                      setCompanyFilter(null);
+                      setShowFilter(false);
+                    }}
+                    className="w-full px-4 py-2 text-left font-sans text-body-base text-on-surface hover:bg-surface-container"
+                  >
+                    All companies
+                  </button>
+                  {companies.map((company) => (
+                    <button
+                      key={company}
+                      onClick={() => {
+                        setCompanyFilter(company);
+                        setShowFilter(false);
+                      }}
+                      className={`w-full px-4 py-2 text-left font-sans text-body-base hover:bg-surface-container ${
+                        companyFilter === company
+                          ? "text-tertiary-fixed-dim bg-tertiary-fixed/10"
+                          : "text-on-surface"
+                      }`}
+                    >
+                      {company}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
+
+      {/* Active filter chip */}
+      {companyFilter && (
+        <div className="mb-4 flex items-center gap-2">
+          <span className="font-mono text-label-mono text-on-surface-variant">
+            Filtered by:
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-full border border-tertiary-fixed bg-tertiary-fixed/10 px-3 py-1 font-mono text-label-mono text-tertiary-fixed-dim">
+            {companyFilter}
+            <button onClick={() => setCompanyFilter(null)}>
+              <X size={14} />
+            </button>
+          </span>
+          <span className="font-mono text-label-mono text-on-surface-variant">
+            ({filtered.length} {filtered.length === 1 ? "order" : "orders"})
+          </span>
+        </div>
+      )}
 
       {/* Orders Grid/List */}
       {filtered.length === 0 ? (
@@ -96,12 +184,15 @@ export default function OrdersPage() {
           ))}
 
           {/* Create New Order card */}
-          <div className="flex cursor-pointer flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-outline-variant bg-surface-container/30 p-6 transition-colors hover:border-tertiary-fixed">
+          <button
+            onClick={() => navigate("/orders/new")}
+            className="flex cursor-pointer flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-outline-variant bg-surface-container/30 p-6 transition-colors hover:border-tertiary-fixed"
+          >
             <Plus size={32} className="text-on-surface-variant" />
             <span className="font-mono text-label-mono text-on-surface-variant">
               Create New Order
             </span>
-          </div>
+          </button>
         </div>
       ) : (
         <div className="flex flex-col gap-4">

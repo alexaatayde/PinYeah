@@ -6,6 +6,9 @@ import {
   Settings,
   Terminal,
   PanelRight,
+  FileText,
+  Package,
+  BarChart3,
 } from "lucide-react";
 
 export interface NavigationItem {
@@ -13,6 +16,7 @@ export interface NavigationItem {
   path: string;
   icon: React.ElementType;
   onClick?: () => void;
+  end?: boolean;
 }
 
 export const mainNavigation: NavigationItem[] = [
@@ -20,11 +24,22 @@ export const mainNavigation: NavigationItem[] = [
     title: "Dashboard",
     path: "/",
     icon: LayoutDashboard,
+    end: true,
   },
   {
     title: "Orders",
     path: "/orders",
     icon: ClipboardList,
+  },
+  {
+    title: "Processing Logs",
+    path: "/processing-logs",
+    icon: FileText,
+  },
+  {
+    title: "Crates",
+    path: "/crates",
+    icon: Package,
   },
   {
     title: "Classes",
