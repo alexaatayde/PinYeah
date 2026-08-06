@@ -1,6 +1,5 @@
 import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import type { SystemLog } from "@/types";
-import { systemLogs as initialLogs } from "@/data/mockData";
 
 /* ------------------------------------------------------------------ */
 /*  Shared real-time log stream — single source of truth               */
@@ -19,7 +18,7 @@ const MAX_DASHBOARD_LOGS = 20;
 
 // ---- module-level reactive state ----
 
-let _logs: SystemLog[] = [...initialLogs];
+let _logs: SystemLog[] = [];
 let _paused = false;
 let _search = "";
 
@@ -41,8 +40,8 @@ export function clearLogs() {
   notify();
 }
 
-export function resetLogs() {
-  _logs = [...initialLogs];
+export function seedLogs(logs: SystemLog[]) {
+  _logs = logs.slice(0, MAX_FULL_LOGS);
   notify();
 }
 
@@ -119,7 +118,11 @@ export function useLogStream() {
   }, []);
 
   const doResetLogs = useCallback(() => {
-    resetLogs();
+    seedLogs([]);
+  }, []);
+
+  const doSeedLogs = useCallback((logs: SystemLog[]) => {
+    seedLogs(logs);
   }, []);
 
   const doTogglePaused = useCallback(() => {
@@ -153,6 +156,7 @@ export function useLogStream() {
     addLog,
     clearLogs: doClearLogs,
     resetLogs: doResetLogs,
+    seedLogs: doSeedLogs,
     togglePaused: doTogglePaused,
     setPaused: doSetPaused,
     setSearch: doSetSearch,

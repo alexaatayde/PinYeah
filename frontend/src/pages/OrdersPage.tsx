@@ -3,29 +3,40 @@ import { useNavigate } from "react-router-dom";
 import { Search, Grid3X3, List, Filter, Plus, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import OrderCard from "@/components/orders/OrderCard";
-import { ordersGrid, ordersWeighLogs } from "@/data/mockData";
+import { api } from "@/lib/api";
 import { usePageContext } from "@/lib/pageContext";
+import type { Order, WeighLog } from "@/types";
 
 export default function OrdersPage() {
   const [search, setSearch] = useState("");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [companyFilter, setCompanyFilter] = useState<string | null>(null);
   const [showFilter, setShowFilter] = useState(false);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [ordersWeighLogs, setOrdersWeighLogs] = useState<WeighLog[]>([]);
   const { setTitle, setLogs } = usePageContext();
   const navigate = useNavigate();
 
   useEffect(() => {
     setTitle("Orders");
+  }, [setTitle]);
+
+  useEffect(() => {
+    api<Order[]>("/orders").then(setOrders).catch(() => {});
+    api<WeighLog[]>("/weigh-logs").then(setOrdersWeighLogs).catch(() => {});
+  }, []);
+
+  useEffect(() => {
     setLogs(ordersWeighLogs);
-  }, [setTitle, setLogs]);
+  }, [ordersWeighLogs, setLogs]);
 
   // Unique list of companies for the filter
   const companies = useMemo(
-    () => [...new Set(ordersGrid.map((o) => o.company))].sort(),
-    []
+    () => [...new Set(orders.map((o) => o.company))].sort(),
+    [orders]
   );
 
-  const filtered = ordersGrid.filter((o) => {
+  const filtered = orders.filter((o) => {
     const matchesSearch =
       o.company.toLowerCase().includes(search.toLowerCase()) ||
       o.id.toLowerCase().includes(search.toLowerCase());

@@ -5,16 +5,19 @@ import { Button } from "@/components/ui/button";
 import StatTile from "@/components/shared/StatTile";
 import EventChip from "@/components/shared/EventChip";
 import WeightDistributionChart from "@/components/chart/WeightDistributionChart";
-import { ordersGrid, orderActivities, orderDetailsWeighLogs } from "@/data/mockData";
+import { api } from "@/lib/api";
 import { classConfig } from "@/lib/classes";
 import { usePageContext } from "@/lib/pageContext";
 import { Input } from "@/components/ui/input";
+import type { Order, OrderActivity, WeighLog } from "@/types";
 
 export default function OrderDetailsPage() {
   const { orderId } = useParams<{ orderId: string }>();
   const { setBreadcrumb, setTitle, setLogs } = usePageContext();
+  const [order, setOrder] = useState<Order | null>(null);
+  const [activities, setActivities] = useState<OrderActivity[]>([]);
+  const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState(0);
-  const [editMode, setEditMode] = useState(false);
   const [eventFilter, setEventFilter] = useState<string | null>(null);
   const [showEventFilter, setShowEventFilter] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -28,17 +31,28 @@ export default function OrderDetailsPage() {
     target: number;
   }[] | null>(null);
 
-  const order = ordersGrid.find((o) => o.id === orderId);
+  const [editMode, setEditMode] = useState(false);
 
-  // Push order details logs to right panel
   useEffect(() => {
-    setLogs(orderDetailsWeighLogs);
-  }, [setLogs]);
+    if (!orderId) return;
+    Promise.all([
+      api<Order>(`/orders/${orderId}`),
+      api<OrderActivity[]>(`/orders/${orderId}/activities`),
+      api<WeighLog[]>("/weigh-logs?limit=50"),
+    ])
+      .then(([o, a, w]) => {
+        setOrder(o);
+        setActivities(a);
+        setLogs(w);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }, [orderId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     setBreadcrumb([
       { label: "Orders", href: "/orders" },
-      { label: order ? `#${order.id}` : "Unknown" },
+      { label: order ? `#${order.id}` : "Loading..." },
     ]);
     setTitle(undefined);
 
@@ -67,13 +81,13 @@ export default function OrderDetailsPage() {
     : "N/A";
 
   const uniqueEventTypes = useMemo(
-    () => [...new Set(orderActivities.map((a) => a.event))].sort(),
+    () => [...new Set(activities.map((a) => a.event))].sort(),
     []
   );
 
   const filteredActivities = eventFilter
-    ? orderActivities.filter((a) => a.event === eventFilter)
-    : orderActivities;
+    ? activities.filter((a) => a.event === eventFilter)
+    : activities;
 
   const handleDownload = () => {
     const csv = [
@@ -93,13 +107,18 @@ export default function OrderDetailsPage() {
   };
 
   const handleSave = () => {
-    if (editableClasses && order) {
-      order.classes = editableClasses;
-    }
     setEditMode(false);
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
+
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-24">
+        <p className="font-mono text-label-mono text-on-surface-variant">Loading order...</p>
+      </div>
+    );
+  }
 
   if (!order) {
     return (

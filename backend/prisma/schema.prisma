@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/client"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Order {
+  id           String   @id
+  company      String
+  classKey     String   @map("class_key")
+  qtyProcessed Int      @default(0) @map("qty_processed")
+  qtyTarget    Int      @map("qty_target")
+  dueLabel     String   @map("due_label")
+  status       String   @default("due")
+  urgent       Boolean  @default(false)
+  title        String?
+  startedLabel String?  @map("started_label")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("orders")
+}
+
+model Device {
+  id        String @id
+  classKey  String @map("class_key")
+  grams     Int
+  timestamp String
+
+  @@map("devices")
+}
+
+model SystemLog {
+  id        BigInt @id @default(autoincrement())
+  timestamp String
+  source    String
+  classKey  String @map("class_key")
+  payload   String
+  status    String
+
+  @@map("system_logs")
+}
+
+model ProcessingLog {
+  id               BigInt  @id @default(autoincrement())
+  classIndexId     String? @map("class_index_id")
+  classKey         String  @map("class_key")
+  measuredWeight   Int     @map("measured_weight")
+  weightRange      String? @map("weight_range")
+  assignedCrate    String? @map("assigned_crate")
+  crateId          String? @map("crate_id")
+  timestamp        String
+  conveyorStation  String? @map("conveyor_station")
+  sensorStatus     String? @map("sensor_status")
+  processingStatus String  @map("processing_status")
+
+  @@map("processing_logs")
+}
+
+model Crate {
+  crateId          String @id @map("crate_id")
+  classKey         String @map("class_key")
+  orderId          String @map("order_id")
+  pineappleCount   Int    @default(0) @map("pineapple_count")
+  maxCapacity      Int    @default(60) @map("max_capacity")
+  totalWeightGrams Int    @default(0) @map("total_weight_grams")
+  status           String @default("filling")
+  lastUpdated      String @map("last_updated")
+  stationId        String @map("station_id")
+
+  @@map("crates")
+}
+
+model ConveyorStation {
+  stationId           String  @id @map("station_id")
+  name                String
+  status              String  @default("operational")
+  pineapplesProcessed Int     @default(0) @map("pineapples_processed")
+  currentWeight       Int?    @map("current_weight")
+  currentClass        String? @map("current_class")
+  lastEventTime       String  @map("last_event_time")
+  sensorHealth        String  @default("OK") @map("sensor_health")
+
+  @@map("conveyor_stations")
+}

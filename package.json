@@ -1,4 +1,9 @@
 {
+  "scripts": {
+    "dev:backend": "cd backend && npm run dev",
+    "db:seed": "cd backend && npm run seed",
+    "db:studio": "cd backend && npm run prisma:studio"
+  },
   "devDependencies": {
     "@types/node": "^26.1.2"
   }
