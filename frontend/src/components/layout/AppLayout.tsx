@@ -1,9 +1,21 @@
 import { Outlet, useLocation } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Sidebar from "@/components/ui/layout/Sidebar/Sidebar";
 import TopBar from "@/components/layout/TopBar";
 import LogsPanel from "@/components/layout/LogsPanel";
 import { PageProvider, usePageContext } from "@/lib/pageContext";
+import { api } from "@/lib/api";
+import { seedLogs } from "@/lib/logStore";
+import type { SystemLog } from "@/types";
+
+function LogSeeder() {
+  useEffect(() => {
+    api<SystemLog[]>("/system-logs?limit=50")
+      .then((logs) => seedLogs(logs))
+      .catch(() => {});
+  }, []);
+  return null;
+}
 
 function LayoutShell() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -49,6 +61,7 @@ function LayoutShell() {
 export default function AppLayout() {
   return (
     <PageProvider>
+      <LogSeeder />
       <LayoutShell />
     </PageProvider>
   );

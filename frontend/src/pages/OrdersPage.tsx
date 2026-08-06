@@ -3,42 +3,40 @@ import { useNavigate } from "react-router-dom";
 import { Search, Grid3X3, List, Filter, Plus, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import OrderCard from "@/components/orders/OrderCard";
+import { api } from "@/lib/api";
 import { usePageContext } from "@/lib/pageContext";
-import { useSupabaseOrders } from "@/hooks/useSupabaseOrders";
+import type { Order, WeighLog } from "@/types";
 
 export default function OrdersPage() {
   const [search, setSearch] = useState("");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [companyFilter, setCompanyFilter] = useState<string | null>(null);
   const [showFilter, setShowFilter] = useState(false);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [ordersWeighLogs, setOrdersWeighLogs] = useState<WeighLog[]>([]);
   const { setTitle, setLogs } = usePageContext();
   const navigate = useNavigate();
-  const { orders: ordersGrid, loading } = useSupabaseOrders();
 
   useEffect(() => {
     setTitle("Orders");
   }, [setTitle]);
 
-  // Push weigh logs to right panel from live orders
   useEffect(() => {
-    setLogs(
-      ordersGrid.slice(0, 10).map((o, i) => ({
-        id: i + 1,
-        grams: o.qtyProcessed * 10, // approximate
-        classKey: o.classKey,
-        time: o.dueLabel,
-        company: o.company,
-      }))
-    );
-  }, [ordersGrid, setLogs]);
+    api<Order[]>("/orders").then(setOrders).catch(() => {});
+    api<WeighLog[]>("/weigh-logs").then(setOrdersWeighLogs).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    setLogs(ordersWeighLogs);
+  }, [ordersWeighLogs, setLogs]);
 
   // Unique list of companies for the filter
   const companies = useMemo(
-    () => [...new Set(ordersGrid.map((o) => o.company))].sort(),
-    [ordersGrid]
+    () => [...new Set(orders.map((o) => o.company))].sort(),
+    [orders]
   );
 
-  const filtered = ordersGrid.filter((o) => {
+  const filtered = orders.filter((o) => {
     const matchesSearch =
       o.company.toLowerCase().includes(search.toLowerCase()) ||
       o.id.toLowerCase().includes(search.toLowerCase());

@@ -2,24 +2,28 @@ import { useEffect, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import PageHeader from "@/components/shared/PageHeader";
-import { classesRows } from "@/data/mockData";
-import { useLogStream } from "@/lib/logStore";
+import { api } from "@/lib/api";
 import { usePageContext } from "@/lib/pageContext";
+import type { WeighLog } from "@/types";
 
 interface ClassRow {
+  id: number;
   name: string;
+  classKey: string;
   mateWeight: string;
   mangoWeight: string;
 }
 
 export default function ClassesPage() {
   const { setTitle, setLogs } = usePageContext();
-  const { dashboardLogs } = useLogStream();
-  const [rows, setRows] = useState<ClassRow[]>(classesRows);
+  const [rows, setRows] = useState<ClassRow[]>([]);
+  const [loading, setLoading] = useState(true);
   const [editingIdx, setEditingIdx] = useState<number | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [newClass, setNewClass] = useState<ClassRow>({
+    id: 0,
     name: "",
+    classKey: "",
     mateWeight: "",
     mangoWeight: "",
   });
@@ -30,18 +34,9 @@ export default function ClassesPage() {
   }, [setTitle]);
 
   useEffect(() => {
-    setLogs(
-      dashboardLogs.map((l, i) => ({
-        id: i + 1,
-        grams: 0,
-        classKey: l.classKey,
-        time: l.timestamp,
-        source: l.source,
-        status: l.status,
-        payload: l.payload,
-      }))
-    );
-  }, [dashboardLogs, setLogs]);
+    api<ClassRow[]>("/classes").then((data) => { setRows(data); setLoading(false); }).catch(() => setLoading(false));
+    api<WeighLog[]>("/weigh-logs?limit=50").then(setLogs).catch(() => {});
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleAdd = () => {
     if (!newClass.name.trim()) {

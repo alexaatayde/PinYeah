@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import type { DeviceReading } from "@/types";
 import { classConfig } from "@/lib/classes";
 
@@ -6,24 +5,8 @@ interface DeviceCardProps {
   device: DeviceReading;
 }
 
-export default function DeviceCard({ device: initialDevice }: DeviceCardProps) {
-  const [device, setDevice] = useState(initialDevice);
-  const [flashing, setFlashing] = useState(false);
+export default function DeviceCard({ device }: DeviceCardProps) {
   const cfg = classConfig[device.classKey];
-
-  // Simulate live weight fluctuation
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setDevice((prev) => {
-        const variation = Math.round((Math.random() - 0.5) * 4);
-        const newGrams = Math.max(prev.grams + variation, prev.grams - 10);
-        return { ...prev, grams: newGrams, timestamp: new Date().toLocaleTimeString() };
-      });
-      setFlashing(true);
-      setTimeout(() => setFlashing(false), 300);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, []);
 
   return (
     <div className="relative overflow-hidden rounded-lg border border-outline-variant bg-surface-container-lowest shadow-sm group cursor-pointer hover:border-outline transition-colors">
@@ -40,7 +23,7 @@ export default function DeviceCard({ device: initialDevice }: DeviceCardProps) {
             {device.id}
           </span>
         </div>
-        <div className={`mb-2 transition-opacity duration-150 ${flashing ? "opacity-60" : "opacity-100"}`}>
+        <div className="mb-2">
           <span className="font-sans text-display-lg font-bold text-on-surface">
             {device.grams} GRAMS
           </span>

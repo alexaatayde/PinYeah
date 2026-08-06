@@ -1,19 +1,24 @@
 import { useEffect, useState, useMemo } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Search, Download, ExternalLink, CheckCircle2, Package, BarChart3 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import StatTile from "@/components/shared/StatTile";
 import ClassPill from "@/components/shared/ClassPill";
 import { usePageContext } from "@/lib/pageContext";
-import { useSupabaseOrders } from "@/hooks/useSupabaseOrders";
+import { api } from "@/lib/api";
 import { classConfig } from "@/lib/classes";
 import type { Order } from "@/types";
 
 export default function CompletedOrdersPage() {
   const { setTitle, setLogs } = usePageContext();
   const navigate = useNavigate();
-  const { orders: allOrders, loading } = useSupabaseOrders();
+  const [allOrders, setAllOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    api<Order[]>("/orders").then(setAllOrders).finally(() => setLoading(false));
+  }, []);
   const [search, setSearch] = useState("");
 
   useEffect(() => {

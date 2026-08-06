@@ -3,24 +3,39 @@ import { Link } from "react-router-dom";
 import { Info, X, Package, Activity, AlertTriangle, Gauge, ArrowRight } from "lucide-react";
 import DashboardOrderCard from "@/components/dashboard/DashboardOrderCard";
 import DeviceCard from "@/components/dashboard/DeviceCard";
+import { api } from "@/lib/api";
 import { usePageContext } from "@/lib/pageContext";
 import { useLogStream } from "@/lib/logStore";
-import { useSupabaseOrders } from "@/hooks/useSupabaseOrders";
-import { useSupabaseDevices } from "@/hooks/useSupabaseDevices";
-import { useSupabaseStations } from "@/hooks/useSupabaseStations";
+import { useWatch } from "@/lib/useWatch";
 import { classConfig, classWeightRanges } from "@/lib/classes";
+import type { Order, DeviceReading, ConveyorStation } from "@/types";
 
 export default function DashboardPage() {
   const [alertVisible, setAlertVisible] = useState(true);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [stations, setStations] = useState<ConveyorStation[]>([]);
   const { setTitle, setLogs } = usePageContext();
   const { dashboardLogs } = useLogStream();
-  const { orders: dashboardOrders } = useSupabaseOrders();
-  const { devices } = useSupabaseDevices();
-  const { stations: conveyorStations } = useSupabaseStations();
+  const { state: watch } = useWatch(2000);
 
   useEffect(() => {
     setTitle(undefined);
   }, [setTitle]);
+
+  useEffect(() => {
+    api<Order[]>("/orders").then(setOrders).catch(() => {});
+    api<ConveyorStation[]>("/conveyor-stations").then(setStations).catch(() => {});
+  }, []);
+
+  // Build live device readings from watch state
+  const devices: DeviceReading[] = useMemo(() => {
+    const ts = new Date().toLocaleTimeString();
+    return [
+      { id: "DEV-A-01", classKey: "A", grams: watch.a_current_weight ?? 0, timestamp: ts },
+      { id: "DEV-B-44", classKey: "B", grams: watch.b_current_weight ?? 0, timestamp: ts },
+      { id: "DEV-C-99", classKey: "C", grams: watch.c_current_weight ?? 0, timestamp: ts },
+    ];
+  }, [watch.a_current_weight, watch.b_current_weight, watch.c_current_weight]);
 
   // Push dashboard logs (latest 20 FIFO) to the right panel — same stream as SystemLogs
   useEffect(() => {
@@ -39,12 +54,12 @@ export default function DashboardPage() {
 
   // Quick stats — derived from live orders
   const stats = useMemo(() => {
-    const totalOrders = dashboardOrders.length;
-    const activeOrders = dashboardOrders.filter((o) => o.status !== "pending").length;
-    const totalProcessed = dashboardOrders.reduce((sum, o) => sum + o.qtyProcessed, 0);
-    const urgentCount = dashboardOrders.filter((o) => o.urgent).length;
+    const totalOrders = orders.length;
+    const activeOrders = orders.filter((o) => o.status !== "pending").length;
+    const totalProcessed = orders.reduce((sum, o) => sum + o.qtyProcessed, 0);
+    const urgentCount = orders.filter((o) => o.urgent).length;
     return { totalOrders, activeOrders, totalProcessed, urgentCount };
-  }, [dashboardOrders]);
+  }, [orders]);
 
   return (
     <div>
@@ -125,7 +140,7 @@ export default function DashboardPage() {
         </div>
 
         <div className="flex gap-4 overflow-x-auto pb-4 hide-scrollbar snap-x">
-          {dashboardOrders.map((order) => (
+          {orders.map((order) => (
             <DashboardOrderCard key={order.id} order={order} />
           ))}
         </div>
@@ -161,7 +176,7 @@ export default function DashboardPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {conveyorStations.map((station) => {
+          {stations.map((station) => {
             const cfg = station.currentClass
               ? classConfig[station.currentClass]
               : null;

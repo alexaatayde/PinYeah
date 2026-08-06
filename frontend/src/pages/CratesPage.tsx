@@ -2,9 +2,9 @@ import { useEffect, useState, useMemo } from "react";
 import { Search, Filter, X, Package, CheckCircle2, Truck } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import StatTile from "@/components/shared/StatTile";
-import { classConfig, classWeightRanges } from "@/lib/classes";
+import { api } from "@/lib/api";
+import { classConfig } from "@/lib/classes";
 import { usePageContext } from "@/lib/pageContext";
-import { useSupabaseCrates } from "@/hooks/useSupabaseCrates";
 import type { ClassKey, CrateInfo } from "@/types";
 
 export default function CratesPage() {
@@ -14,11 +14,15 @@ export default function CratesPage() {
   const [statusFilter, setStatusFilter] = useState<CrateInfo["status"] | null>(null);
   const [showClassFilter, setShowClassFilter] = useState(false);
   const [showStatusFilter, setShowStatusFilter] = useState(false);
-  const { crates, loading } = useSupabaseCrates();
+  const [crates, setCrates] = useState<CrateInfo[]>([]);
 
   useEffect(() => {
     setTitle("Crates");
   }, [setTitle]);
+
+  useEffect(() => {
+    api<CrateInfo[]>("/crates").then(setCrates).catch(() => {});
+  }, []);
 
   // Logs to right panel
   useEffect(() => {

@@ -1,13 +1,12 @@
 import { useEffect, useState, useMemo } from "react";
-import { Search, Filter, Download, X } from "lucide-react";
+import { Search, Filter, Download, X, RotateCcw } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import StatTile from "@/components/shared/StatTile";
+import { api } from "@/lib/api";
 import { classConfig } from "@/lib/classes";
 import { usePageContext } from "@/lib/pageContext";
-import { useSupabaseProcessingLogs } from "@/hooks/useSupabaseProcessingLogs";
-import { useSupabaseStations } from "@/hooks/useSupabaseStations";
-import type { ClassKey } from "@/types";
+import type { AuditLogEntry, ClassKey, ConveyorStation } from "@/types";
 
 export default function ProcessingLogsPage() {
   const { setTitle, setLogs } = usePageContext();
@@ -16,12 +15,26 @@ export default function ProcessingLogsPage() {
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [showClassFilter, setShowClassFilter] = useState(false);
   const [showStatusFilter, setShowStatusFilter] = useState(false);
-  const { logs, loading } = useSupabaseProcessingLogs();
-  const { stations: conveyorStations } = useSupabaseStations();
+  const [logs, setLogsLocal] = useState<AuditLogEntry[]>([]);
+  const [stations, setStations] = useState<ConveyorStation[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setTitle("Processing Logs");
   }, [setTitle]);
+
+  useEffect(() => {
+    Promise.all([
+      api<AuditLogEntry[]>("/processing-logs?limit=100"),
+      api<ConveyorStation[]>("/conveyor-stations"),
+    ])
+      .then(([l, s]) => {
+        setLogsLocal(l);
+        setStations(s);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }, []);
 
   // Push logs to right panel
   useEffect(() => {
@@ -30,12 +43,18 @@ export default function ProcessingLogsPage() {
         id: i + 1,
         grams: l.measuredWeight,
         classKey: l.classKey,
-        time: l.timestamp.slice(-8),
-        company: l.classIndexId,
+        time: (l.timestamp || "").slice(-8),
+        company: l.classIndexId || "",
       }))
     );
   }, [logs, setLogs]);
 
+  const refresh = () => {
+    setLoading(true);
+    api<AuditLogEntry[]>("/processing-logs?limit=100")
+      .then((l) => { setLogsLocal(l); setLoading(false); })
+      .catch(() => setLoading(false));
+  };
   // Filtering
   const filteredLogs = useMemo(() => {
     let result = logs;
@@ -225,6 +244,17 @@ export default function ProcessingLogsPage() {
 
         <div className="mx-1 h-6 w-px bg-outline-variant" />
 
+        {/* Pause/Resume */}
+        <Button
+          variant="outline"
+          className="flex items-center gap-2 font-mono text-label-mono"
+          onClick={refresh}
+          disabled={loading}
+        >
+          <RotateCcw size={14} />
+          Refresh
+        </Button>
+
         {/* Reset filters */}
         {(search || classFilter || statusFilter) && (
           <button
@@ -246,11 +276,10 @@ export default function ProcessingLogsPage() {
         </button>
       </div>
 
-      {/* Live indicator */}
+      {/* Status bar */}
       <div className="flex items-center gap-2">
-        <span className="h-2 w-2 rounded-full bg-class-a animate-pulse" />
         <span className="font-mono text-label-mono text-on-surface-variant">
-          Live — {conveyorStations.filter((s) => s.status === "operational").length} stations operational
+          {stations.filter((s) => s.status === "operational").length} stations operational
         </span>
         <span className="font-mono text-label-mono text-on-surface-variant ml-auto">
           Showing {filteredLogs.length} of {logs.length} records
@@ -294,7 +323,7 @@ export default function ProcessingLogsPage() {
             </thead>
             <tbody className="divide-y divide-outline-variant/30">
               {filteredLogs.map((log, i) => {
-                const cfg = classConfig[log.classKey] ?? { label: "Unknown", hex: "#76777d", textClass: "text-on-surface-variant" };
+                const cfg = classConfig[log.classKey] ?? { hex: "#6b7280", textClass: "text-on-surface-variant", label: log.classKey ?? "N/A" };
                 return (
                   <tr
                     key={`${log.classIndexId}-${log.timestamp}-${i}`}
