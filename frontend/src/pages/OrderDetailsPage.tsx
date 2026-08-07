@@ -50,7 +50,7 @@ export default function OrderDetailsPage() {
   useEffect(() => {
     setBreadcrumb([
       { label: "Orders", href: "/orders" },
-      { label: order ? `#${order.id}` : "Loading..." },
+      { label: order ? (order.title ?? order.company) : "Loading..." },
     ]);
     setTitle(undefined);
 
