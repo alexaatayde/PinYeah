@@ -93,8 +93,9 @@ npm run dev
 | GET | `/api/processing-logs` | Per-pineapple audit trail (filters: `limit`, `classKey`, `status`) |
 | GET | `/api/crates` | Crate status (filters: `classKey`, `status`, `stationId`, `orderId`) |
 | GET | `/api/conveyor-stations` | Conveyor line telemetry (filter: `status`) |
-| GET | `/api/classes` | Weight class definitions (from `weight_classes` table) |
-| GET | `/api/weigh-logs` | Weigh log feed (from processing_logs, for right panel) |
+| GET/POST/PATCH/DELETE | `/api/classes` | Weight class CRUD (from `weight_classes` table) |
+| POST | `/api/crates` | Create a new crate |
+| GET | `/api/weigh-logs` | Weigh log feed (from processing_logs, includes `fullTimestamp`) |
 | GET | `/api/watch` | Live MQTT state snapshot (all 17 topics) |
 
 ## MQTT Topics (root: `data/`)

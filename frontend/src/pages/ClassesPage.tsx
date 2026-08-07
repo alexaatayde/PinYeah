@@ -20,6 +20,7 @@ export default function ClassesPage() {
   const [rows, setRows] = useState<ClassRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingIdx, setEditingIdx] = useState<number | null>(null);
+  const [editValues, setEditValues] = useState<Partial<ClassRow>>({});
   const [showModal, setShowModal] = useState(false);
   const [newClass, setNewClass] = useState({ name: "", minWeight: "", maxWeight: "" });
   const [error, setError] = useState("");
@@ -66,28 +67,36 @@ export default function ClassesPage() {
     }
   };
 
-  const handleEditSave = async (idx: number, field: keyof ClassRow, value: string) => {
-    const row = rows[idx];
+  const startEditing = (idx: number) => {
+    setEditingIdx(idx);
+    setEditValues({ ...rows[idx] });
+  };
+
+  const cancelEditing = () => {
+    setEditingIdx(null);
+    setEditValues({});
+  };
+
+  const saveEditing = async () => {
+    if (editingIdx === null) return;
+    const row = rows[editingIdx];
     if (!row) return;
-    const numericValue = field === "minWeight" || field === "maxWeight" ? Number(value) : value;
 
-    // Optimistic update
-    setRows((prev) => {
-      const updated = [...prev];
-      updated[idx] = { ...updated[idx], [field]: numericValue };
-      return updated;
-    });
+    const body: Record<string, unknown> = {};
+    if (editValues.name !== undefined && editValues.name !== row.name) body.name = editValues.name;
+    if (editValues.minWeight !== undefined && editValues.minWeight !== row.minWeight) body.minWeight = editValues.minWeight;
+    if (editValues.maxWeight !== undefined && editValues.maxWeight !== row.maxWeight) body.maxWeight = editValues.maxWeight;
 
-    const body: Record<string, unknown> = { [field]: field === "name" ? value : numericValue };
+    setEditingIdx(null);
+    setEditValues({});
+
+    if (Object.keys(body).length === 0) return;
+
     try {
-      await api(`/classes/${row.id}`, { method: "PATCH", body: JSON.stringify(body) });
+      const updated = await api<ClassRow>(`/classes/${row.id}`, { method: "PATCH", body: JSON.stringify(body) });
+      setRows((prev) => prev.map((r, i) => (i === editingIdx ? updated : r)));
     } catch {
-      // Revert on failure
-      setRows((prev) => {
-        const updated = [...prev];
-        updated[idx] = { ...row };
-        return updated;
-      });
+      // ignore — keep old row value
     }
   };
 
@@ -151,15 +160,16 @@ export default function ClassesPage() {
                 <tr
                   key={i}
                   className="transition-colors hover:bg-surface-container-low group"
-                  onDoubleClick={() => row.name && setEditingIdx(i)}
+                  onDoubleClick={() => row.name && startEditing(i)}
                 >
                   <td className="h-16 px-6 font-sans text-body-base text-on-surface">
                     {editingIdx === i ? (
                       <input
                         type="text"
-                        value={row.name}
-                        onChange={(e) => handleEditSave(i, "name", e.target.value)}
-                        onKeyDown={(e) => { if (e.key === "Enter") setEditingIdx(null); if (e.key === "Escape") setEditingIdx(null); }}
+                        value={editValues.name ?? row.name}
+                        onChange={(e) => setEditValues((ev) => ({ ...ev, name: e.target.value }))}
+                        onKeyDown={(e) => { if (e.key === "Enter") saveEditing(); if (e.key === "Escape") cancelEditing(); }}
+                        onBlur={saveEditing}
                         autoFocus
                         className="w-full border-b border-outline-variant bg-transparent outline-none focus:border-tertiary-fixed"
                       />
@@ -173,9 +183,10 @@ export default function ClassesPage() {
                     {editingIdx === i ? (
                       <input
                         type="number"
-                        value={row.minWeight}
-                        onChange={(e) => handleEditSave(i, "minWeight", e.target.value)}
-                        onKeyDown={(e) => { if (e.key === "Enter") setEditingIdx(null); if (e.key === "Escape") setEditingIdx(null); }}
+                        value={editValues.minWeight ?? row.minWeight}
+                        onChange={(e) => setEditValues((ev) => ({ ...ev, minWeight: Number(e.target.value) }))}
+                        onKeyDown={(e) => { if (e.key === "Enter") saveEditing(); if (e.key === "Escape") cancelEditing(); }}
+                        onBlur={saveEditing}
                         className="w-full border-b border-outline-variant bg-transparent outline-none focus:border-tertiary-fixed"
                       />
                     ) : (
@@ -186,9 +197,10 @@ export default function ClassesPage() {
                     {editingIdx === i ? (
                       <input
                         type="number"
-                        value={row.maxWeight}
-                        onChange={(e) => handleEditSave(i, "maxWeight", e.target.value)}
-                        onKeyDown={(e) => { if (e.key === "Enter") setEditingIdx(null); if (e.key === "Escape") setEditingIdx(null); }}
+                        value={editValues.maxWeight ?? row.maxWeight}
+                        onChange={(e) => setEditValues((ev) => ({ ...ev, maxWeight: Number(e.target.value) }))}
+                        onKeyDown={(e) => { if (e.key === "Enter") saveEditing(); if (e.key === "Escape") cancelEditing(); }}
+                        onBlur={saveEditing}
                         className="w-full border-b border-outline-variant bg-transparent outline-none focus:border-tertiary-fixed"
                       />
                     ) : (

@@ -126,6 +126,22 @@ async function persistReading(r: ReadingPayload): Promise<void> {
             ...(match.pineappleCount + 1 >= match.maxCapacity ? { status: "full" } : {}),
           },
         });
+      } else if (isSuccess) {
+        // No filling crate available — log overfeeding, stop conveyor
+        const deviceName = r.deviceId ?? "unknown";
+        await prisma.systemLog.create({
+          data: {
+            timestamp: new Date().toISOString(),
+            source: "Overproducing",
+            classKey: effectiveClass,
+            payload: `Overfeeding on ${deviceName}`,
+            status: "WARN",
+          },
+        });
+
+        // Publish cmd/stop — simulator acknowledges via data/active
+        publish("cmd/stop", "true");
+        console.log(`[MQTT] Overfeeding detected — stopping conveyor (cmd/stop published)`);
       }
     }
 
@@ -142,7 +158,7 @@ async function persistReading(r: ReadingPayload): Promise<void> {
     const log = await prisma.processingLog.create({
       data: {
         classIndexId,
-        classKey: r.classKey,
+        classKey: effectiveClass,
         measuredWeight: r.measuredWeight,
         weightRange: rangeLabel,
         assignedCrate,
@@ -206,13 +222,6 @@ export function getClient(): MqttClient {
         watchState.set(key, parsed);
 
         // Log non-reading telemetry topics at debug level
-        if (key !== "reading") {
-          const preview = typeof parsed === "object"
-            ? JSON.stringify(parsed).slice(0, 80)
-            : String(parsed);
-          console.log(`[MQTT] ${key} → ${preview}`);
-        }
-
         // Persist "reading" topic to processing_logs
         if (key === "reading") {
           const r = parsed as {
@@ -222,8 +231,10 @@ export function getClient(): MqttClient {
             timestamp?: string;
             sensor_status?: string;
           };
+          // Weight comes ×100 from simulator, class is derived on the backend
+          const rawWeight = r.weight ?? 0;
+          const measuredWeight = rawWeight > 1000 ? Math.round(rawWeight / 100) : rawWeight;
           const classKey = r.weight_class ?? "system";
-          const measuredWeight = r.weight ?? 0;
           const msgTs = r.timestamp ?? ts;
 
           console.log(
@@ -253,7 +264,6 @@ export function getClient(): MqttClient {
         }
       } catch {
         watchState.set(key, msg);
-        console.log(`[MQTT] ${key} → ${msg.slice(0, 80)}`);
       }
     });
 
@@ -281,11 +291,18 @@ export function subscribeAll(topics: readonly Topic[]): void {
   });
 }
 
-export function publish(t: Topic, payload: unknown): void {
+export function publish(t: Topic | string, payload: unknown): void {
   const c = getClient();
-  const fullTopic = `${MQTT_ROOT}/${t}`;
+  const fullTopic = t.startsWith(`${MQTT_ROOT}/`) || t.startsWith("cmd/") ? t : `${MQTT_ROOT}/${t}`;
   const msg = typeof payload === "string" ? payload : JSON.stringify(payload);
+  console.log(`[MQTT] publish → ${fullTopic}: ${msg}`);
   c.publish(fullTopic, msg);
+}
+
+export function startConveyor(): void {
+  watchState.set("conveyor_stopped", false);
+  publish("cmd/start", "true");
+  console.log("[MQTT] Conveyor restarted (cmd/start published)");
 }
 
 export function disconnect(): void {

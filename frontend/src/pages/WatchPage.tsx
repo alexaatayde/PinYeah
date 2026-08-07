@@ -28,7 +28,6 @@ function ratio(val: number | undefined, max: number | undefined): number {
 /* ── Constants ─────────────────────────────────────────────────────────── */
 
 const CONVEYOR_SPEED_MAX = 10;
-const BIN_WEIGHT_INIT_MAX = 5000;
 const CLASS_COLORS: Record<string, string> = { A: "#10b981", B: "#f59e0b", C: "#3b82f6" };
 
 /* ── Component ─────────────────────────────────────────────────────────── */
@@ -42,8 +41,6 @@ export default function WatchPage() {
   const sceneRef = useRef<SceneElements | null>(null);
   const frameRef = useRef(0);
   const [dimensions, setDimensions] = useState({ w: 900, h: 540 });
-  const binMaxRef = useRef(BIN_WEIGHT_INIT_MAX);
-
   useEffect(() => { setTitle("Watch"); }, [setTitle]);
 
   /* ── Resize ────────────────────────────────────────────────────────── */
@@ -92,7 +89,7 @@ export default function WatchPage() {
     const s = sceneRef.current;
     const t = twoRef.current;
     if (!s || !t) return;
-    applyDataUpdates(s, state, binMaxRef);
+    applyDataUpdates(s, state);
     t.update();
   }, [state]);
 
@@ -117,6 +114,9 @@ export default function WatchPage() {
           <StatPill label="A" value={state.a_counter} color="#10b981" />
           <StatPill label="B" value={state.b_counter} color="#f59e0b" />
           <StatPill label="C" value={state.c_counter} color="#3b82f6" />
+          <StatPill label={state.active ? "Running" : "Stopped"} value={undefined} color={state.active ? "#10b981" : "#ef4444"} />
+          <StatPill label="Max Bin Qty" value={state.max_bin_quantity as number} />
+          <StatPill label="Speed" value={`${((state.conveyor_speed_fraction as number ?? 0) * 100).toFixed(0)}%`} />
         </div>
       </div>
 
@@ -125,6 +125,31 @@ export default function WatchPage() {
         className="w-full overflow-hidden rounded-xl border border-outline-variant shadow-sm"
         style={{ background: "#0f172a" }}
       />
+
+      {/* Diagnostic panel */}
+      <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4 font-mono text-label-mono">
+        <Panel title="Scale States">
+          <Row label="A" value={String(state.scale_a_state ?? "—")} />
+          <Row label="B" value={String(state.scale_b_state ?? "—")} />
+          <Row label="C" value={String(state.scale_c_state ?? "—")} />
+        </Panel>
+        <Panel title="Thresholds">
+          <Row label="Min Weight" value={`${state.min_weight ?? 0} g`} />
+          <Row label="Stability Δ" value={String(state.stability_delta ?? "—")} />
+          <Row label="Max Bin Wt" value={`${Number(state.max_avg_bin_weight ?? 0) / 1000} kg`} />
+          <Row label="Trig Wt" value={String(state.weight_threshold ?? "—")} />
+        </Panel>
+        <Panel title="Debounce">
+          <Row label="A below" value={String(state.a_below_count ?? "—")} />
+          <Row label="B below" value={String(state.b_below_count ?? "—")} />
+          <Row label="C below" value={String(state.c_below_count ?? "—")} />
+        </Panel>
+        <Panel title="Prev Weights">
+          <Row label="A prev" value={`${state.scale_a_prev ?? 0} g`} />
+          <Row label="B prev" value={`${state.scale_b_prev ?? 0} g`} />
+          <Row label="C prev" value={`${state.scale_c_prev ?? 0} g`} />
+        </Panel>
+      </div>
     </div>
   );
 }
@@ -140,6 +165,24 @@ function StatPill({ label, value, color }: { label: string; value?: number; colo
       <span className="text-on-surface-variant">{label}</span>
       <span className="font-bold text-on-surface">{value ?? "—"}</span>
     </span>
+  );
+}
+
+function Panel({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-3">
+      <h4 className="mb-2 font-mono text-[10px] text-on-surface-variant uppercase tracking-wider">{title}</h4>
+      <div className="space-y-1">{children}</div>
+    </div>
+  );
+}
+
+function Row({ label, value }: { label: string; value?: string }) {
+  return (
+    <div className="flex justify-between">
+      <span className="text-on-surface-variant">{label}</span>
+      <span className="text-on-surface font-bold">{value ?? "—"}</span>
+    </div>
   );
 }
 
@@ -423,61 +466,62 @@ function animateScene(s: SceneElements, fc: number) {
 function applyDataUpdates(
   s: SceneElements,
   state: WatchState,
-  binMaxRef: React.MutableRefObject<number>
+  _binMaxRef?: React.MutableRefObject<number>
 ) {
-  // Dynamic bin max
-  const binWeights = [state.a_bin_weight, state.b_bin_weight, state.c_bin_weight]
-    .filter((v): v is number => v != null);
-  const maxBin = Math.max(...binWeights, 1);
-  if (maxBin > binMaxRef.current) binMaxRef.current = maxBin;
-  const binCap = binMaxRef.current;
+  // Bin quantity max from simulator
+  const binCap = (state.max_bin_quantity as number) ?? 10;
 
   const fmtG = (v?: number) => (v != null ? `${v.toFixed(0)} g` : "— g");
-  const fmtKg = (v?: number) => (v != null ? `${(v / 1000).toFixed(1)} kg` : "— kg");
+  const fmtQty = (v?: number) => (v != null ? `${v}` : "—");
 
   // Class C
   const tC = ratio(state.c_current_weight, state.class_c);
-  const binTC = ratio(state.c_bin_weight, binCap);
+  const binTC = ratio(state.c_bin_quantity as number, binCap);
   s.stations.C.scaleInner.fill = metricColor(tC);
   s.stations.C.glow.fill = `rgba(${glowRgb(tC)},${(0.03 + tC * 0.10).toFixed(3)})`;
   (s.stations.C.scaleLabel as Two.Text).value = fmtG(state.c_current_weight);
   s.stations.C.binFill.fill = metricColor(binTC * 0.7);
-  (s.stations.C.binWeightLabel as Two.Text).value = fmtKg(state.c_bin_weight);
+  (s.stations.C.binWeightLabel as Two.Text).value = fmtQty(state.c_bin_quantity as number);
 
   // Class B
   const tB = ratio(state.b_current_weight, state.class_b);
-  const binTB = ratio(state.b_bin_weight, binCap);
+  const binTB = ratio(state.b_bin_quantity as number, binCap);
   s.stations.B.scaleInner.fill = metricColor(tB);
   s.stations.B.glow.fill = `rgba(${glowRgb(tB)},${(0.03 + tB * 0.10).toFixed(3)})`;
   (s.stations.B.scaleLabel as Two.Text).value = fmtG(state.b_current_weight);
   s.stations.B.binFill.fill = metricColor(binTB * 0.7);
-  (s.stations.B.binWeightLabel as Two.Text).value = fmtKg(state.b_bin_weight);
+  (s.stations.B.binWeightLabel as Two.Text).value = fmtQty(state.b_bin_quantity as number);
 
   // Class A
   const tA = ratio(state.a_current_weight, state.class_a);
-  const binTA = ratio(state.a_bin_weight, binCap);
+  const binTA = ratio(state.a_bin_quantity as number, binCap);
   s.stations.A.scaleInner.fill = metricColor(tA);
   s.stations.A.glow.fill = `rgba(${glowRgb(tA)},${(0.03 + tA * 0.10).toFixed(3)})`;
   (s.stations.A.scaleLabel as Two.Text).value = fmtG(state.a_current_weight);
   s.stations.A.binFill.fill = metricColor(binTA * 0.7);
-  (s.stations.A.binWeightLabel as Two.Text).value = fmtKg(state.a_bin_weight);
+  (s.stations.A.binWeightLabel as Two.Text).value = fmtQty(state.a_bin_quantity as number);
 
-  // Conveyor speed
-  const speedT = ratio(state.max_conveyor_speed, CONVEYOR_SPEED_MAX);
-  const speedColor = metricColor(speedT);
+  // Conveyor speed — 0 = red (stopped), max = neutral.
+  // Actual operating speed = max_speed × speed_fraction
+  const maxSpeed = state.max_conveyor_speed as number ?? 0;
+  const frac = state.conveyor_speed_fraction as number ?? 0;
+  const speedRaw = maxSpeed * frac * 5; // scale ×5 so normal speed isn't red
+  const speedT = ratio(speedRaw, CONVEYOR_SPEED_MAX);
+  const dangerT = 1 - speedT; // reversed: 0=safe, 1=danger
+  const speedColor = metricColor(dangerT);
   s.belt.stroke = speedColor;
-  s.belt.linewidth = speedT > 0.6 ? 3 : 2;
-  (s.speedLabel as Two.Text).value = `CONVEYOR  ${state.max_conveyor_speed?.toFixed(1) ?? "0.0"} m/s`;
+  s.belt.linewidth = dangerT > 0.4 ? 3 : 2;
+  (s.speedLabel as Two.Text).value = `CONVEYOR  ${(maxSpeed * frac).toFixed(1)} m/s`;
   (s.speedLabel as Two.Text).fill = speedColor;
 
   // Entry diffuser
   s.diffuserDot.fill = state.entry_diffuser ? "#10b981" : "#475569";
 
   // Belt top strip tint
-  s.beltTop.fill = `rgba(${speedT > 0.5 ? "239,68,68" : "148,163,184"},${(0.04 + speedT * 0.08).toFixed(3)})`;
+  s.beltTop.fill = `rgba(${dangerT > 0.5 ? "239,68,68" : "148,163,184"},${(0.04 + dangerT * 0.08).toFixed(3)})`;
 
   // Belt color tint
-  const beltBase = lerpColor([30, 41, 59], [69, 26, 26], speedT * 0.5);
+  const beltBase = lerpColor([30, 41, 59], [69, 26, 26], dangerT * 0.5);
   s.belt.fill = beltBase;
 }
 

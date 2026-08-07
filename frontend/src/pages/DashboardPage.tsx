@@ -23,29 +23,32 @@ interface LiveStation {
 
 function buildStations(watch: ReturnType<typeof useWatch>["state"]): LiveStation[] {
   const ts = new Date().toLocaleTimeString();
+  const aw = Number(watch.a_current_weight ?? 0);
+  const bw = Number(watch.b_current_weight ?? 0);
+  const cw = Number(watch.c_current_weight ?? 0);
   return [
     {
       id: "Station 1", deviceId: "device_A", name: "Conveyor Line A", classKey: "A",
-      currentWeight: watch.a_current_weight ?? 0,
+      currentWeight: aw,
       processed: watch.a_counter ?? 0,
-      status: (watch.a_current_weight ?? 0) > 0 ? "operational" : "idle",
-      sensorHealth: watch.reading?.device_id === "device_A" ? (watch.reading.sensor_status ?? "OK") : "OK",
+      status: aw > 0 ? "operational" : "idle",
+      sensorHealth: "OK",
       lastEventTime: ts,
     },
     {
       id: "Station 2", deviceId: "device_B", name: "Conveyor Line B", classKey: "B",
-      currentWeight: watch.b_current_weight ?? 0,
+      currentWeight: Math.round(bw),
       processed: watch.b_counter ?? 0,
-      status: (watch.b_current_weight ?? 0) > 0 ? "operational" : "idle",
-      sensorHealth: watch.reading?.device_id === "device_B" ? (watch.reading.sensor_status ?? "OK") : "OK",
+      status: bw > 0 ? "operational" : "idle",
+      sensorHealth: "OK",
       lastEventTime: ts,
     },
     {
       id: "Station 3", deviceId: "device_C", name: "Conveyor Line C", classKey: "C",
-      currentWeight: watch.c_current_weight ?? 0,
+      currentWeight: Math.round(cw),
       processed: watch.c_counter ?? 0,
-      status: (watch.c_current_weight ?? 0) > 0 ? "operational" : "idle",
-      sensorHealth: watch.reading?.device_id === "device_C" ? (watch.reading.sensor_status ?? "OK") : "OK",
+      status: cw > 0 ? "operational" : "idle",
+      sensorHealth: "OK",
       lastEventTime: ts,
     },
   ];
@@ -67,6 +70,14 @@ export default function DashboardPage() {
   }, []);
 
   const stations = useMemo(() => buildStations(watch), [watch]);
+  const conveyorStopped = watch.conveyor_stopped === true || watch.conveyor_stopped === "true";
+
+  const handleStartConveyor = async () => {
+    await api("/conveyor/start", { method: "POST" }).catch(() => {});
+  };
+  const handleStopConveyor = async () => {
+    await api("/conveyor/stop", { method: "POST" }).catch(() => {});
+  };
 
   // Push dashboard logs (latest 20 FIFO) to the right panel — same stream as SystemLogs
   useEffect(() => {
@@ -178,7 +189,7 @@ export default function DashboardPage() {
             <div className="flex items-center gap-2">
               <span className="font-mono text-label-mono text-on-surface-variant">Weight</span>
               <span className="font-sans text-title-sm font-bold text-on-surface">
-                {watch.reading.weight ?? 0} g
+                {Math.round((watch.reading.weight ?? 0) / 100)} g
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -235,6 +246,45 @@ export default function DashboardPage() {
 
         <hr className="mt-8 border-t border-dashed border-outline-variant" />
       </section>
+
+      {/* Conveyor controls */}
+      <section>
+        <div className="mb-4 flex items-center gap-3">
+          <button
+            onClick={handleStartConveyor}
+            className="rounded-lg bg-primary px-5 py-2 font-mono text-label-mono font-bold text-on-primary hover:bg-primary/90 transition-colors"
+          >
+            ▶ Start Conveyor
+          </button>
+          <button
+            onClick={handleStopConveyor}
+            className="rounded-lg border border-error bg-error/10 px-5 py-2 font-mono text-label-mono font-bold text-error hover:bg-error/20 transition-colors"
+          >
+            ◼ Stop Conveyor
+          </button>
+        </div>
+      </section>
+
+      {/* Conveyor stopped alert */}
+      {conveyorStopped && (
+        <div className="rounded-lg border border-error/30 bg-error/5 p-6 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <AlertTriangle size={28} className="text-error" />
+            <div>
+              <h3 className="font-sans text-title-sm font-bold text-error">Conveyor Stopped</h3>
+              <p className="font-mono text-label-mono text-on-surface-variant mt-1">
+                Overfeeding detected — conveyor has been halted. Resolve crate capacity then restart.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={handleStartConveyor}
+            className="shrink-0 rounded-lg bg-primary px-6 py-3 font-mono text-label-mono font-bold text-on-primary hover:bg-primary/90 transition-colors"
+          >
+            Restart Conveyor
+          </button>
+        </div>
+      )}
 
       {/* Conveyor Stations — live from MQTT */}
       <section>

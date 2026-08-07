@@ -44,7 +44,7 @@ export default function OrderDetailsPage() {
         setOrderWeighLogs(owl);
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch((e) => { console.error("OrderDetailsPage load error:", e); setLoading(false); });
   }, [orderId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
