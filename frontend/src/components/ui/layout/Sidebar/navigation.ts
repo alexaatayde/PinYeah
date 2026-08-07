@@ -27,6 +27,11 @@ export const mainNavigation: NavigationItem[] = [
     end: true,
   },
   {
+    title: "Watch",
+    path: "/watch",
+    icon: BarChart3,
+  },
+  {
     title: "Orders",
     path: "/orders",
     icon: ClipboardList,

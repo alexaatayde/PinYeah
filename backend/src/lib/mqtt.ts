@@ -2,6 +2,7 @@ import mqtt, { type MqttClient } from "mqtt";
 import { config } from "../config.js";
 import { MQTT_ROOT, type Topic } from "./topics.js";
 import prisma from "./prisma.js";
+import { broadcast } from "./wsServer.js";
 
 let client: MqttClient | null = null;
 
@@ -125,6 +126,22 @@ async function persistReading(r: ReadingPayload): Promise<void> {
             ...(match.pineappleCount + 1 >= match.maxCapacity ? { status: "full" } : {}),
           },
         });
+      } else if (isSuccess) {
+        // No filling crate available — log overfeeding, stop conveyor
+        const deviceName = r.deviceId ?? "unknown";
+        await prisma.systemLog.create({
+          data: {
+            timestamp: new Date().toISOString(),
+            source: "Overproducing",
+            classKey: effectiveClass,
+            payload: `Overfeeding on ${deviceName}`,
+            status: "WARN",
+          },
+        });
+
+        // Publish cmd/stop — simulator acknowledges via data/active
+        publish("cmd/stop", "true");
+        console.log(`[MQTT] Overfeeding detected — stopping conveyor (cmd/stop published)`);
       }
     }
 
@@ -138,10 +155,10 @@ async function persistReading(r: ReadingPayload): Promise<void> {
       ? (stationMap[r.deviceId] ?? `Station ${r.deviceId?.replace("device_", "")}`)
       : "Station 1";
 
-    await prisma.processingLog.create({
+    const log = await prisma.processingLog.create({
       data: {
         classIndexId,
-        classKey: r.classKey,
+        classKey: effectiveClass,
         measuredWeight: r.measuredWeight,
         weightRange: rangeLabel,
         assignedCrate,
@@ -151,6 +168,33 @@ async function persistReading(r: ReadingPayload): Promise<void> {
         sensorStatus: r.sensorStatus ?? "Operational",
         processingStatus: isSuccess ? "Successful" : "Rejected",
       },
+    });
+
+    // Keep the devices table in sync with live readings
+    if (r.deviceId) {
+      await prisma.device.upsert({
+        where: { id: r.deviceId },
+        create: {
+          id: r.deviceId,
+          classKey: effectiveClass,
+          grams: r.measuredWeight,
+          timestamp: r.timestamp,
+        },
+        update: {
+          classKey: effectiveClass,
+          grams: r.measuredWeight,
+          timestamp: r.timestamp,
+        },
+      });
+    }
+
+    // Notify all connected WebSocket clients of the new processing log
+    broadcast("processing-log", {
+      classIndexId: log.classIndexId,
+      classKey: log.classKey,
+      measuredWeight: log.measuredWeight,
+      processingStatus: log.processingStatus,
+      timestamp: log.timestamp,
     });
   } catch (e) {
     console.error("[MQTT] ProcessingLog create error:", (e as Error).message);
@@ -170,12 +214,14 @@ export function getClient(): MqttClient {
       const key = topic.startsWith(MQTT_ROOT + "/")
         ? topic.slice(MQTT_ROOT.length + 1)
         : topic;
+      const ts = new Date().toISOString();
 
       // Parse JSON when possible, fall back to raw string
       try {
         const parsed = JSON.parse(msg);
         watchState.set(key, parsed);
 
+        // Log non-reading telemetry topics at debug level
         // Persist "reading" topic to processing_logs
         if (key === "reading") {
           const r = parsed as {
@@ -185,17 +231,70 @@ export function getClient(): MqttClient {
             timestamp?: string;
             sensor_status?: string;
           };
+          // Weight comes ×100 from simulator, class is derived on the backend
+          const rawWeight = r.weight ?? 0;
+          const measuredWeight = rawWeight > 1000 ? Math.round(rawWeight / 100) : rawWeight;
           const classKey = r.weight_class ?? "system";
-          const measuredWeight = r.weight ?? 0;
-          const ts = r.timestamp ?? new Date().toISOString();
+          const msgTs = r.timestamp ?? ts;
+
+          console.log(
+            `[MQTT] reading | device=${r.device_id ?? "?"} weight=${measuredWeight}g class=${classKey} sensor=${r.sensor_status ?? "OK"}`
+          );
 
           persistReading({
             classKey,
             measuredWeight,
-            timestamp: ts,
+            timestamp: msgTs,
             deviceId: r.device_id ?? null,
             sensorStatus: r.sensor_status,
           });
+
+          // Also write a system log entry for the frontend feed
+          prisma.systemLog.create({
+            data: {
+              timestamp: msgTs,
+              source: r.device_id ?? "mqtt",
+              classKey,
+              payload: `${measuredWeight}g → ${classKey}`,
+              status: measuredWeight > 0 ? "OK" : "WARN",
+            },
+          }).catch((e) => {
+            console.error("[MQTT] SystemLog write error:", (e as Error).message);
+          });
+
+          // Clear death state when device is sending readings
+          if (r.device_id) {
+            const wasDead = watchState.get(`${r.device_id}/death`);
+            if (wasDead) {
+              console.log(`[MQTT] Device recovered: ${r.device_id}`);
+              prisma.systemLog.create({
+                data: {
+                  timestamp: new Date().toISOString(),
+                  source: r.device_id,
+                  classKey: "system",
+                  payload: `Device ${r.device_id} reconnected`,
+                  status: "OK",
+                },
+              }).catch((e) => console.error("[MQTT] Recovery log error:", e.message));
+            }
+            watchState.set(`${r.device_id}/death`, false);
+          }
+        }
+
+        // Handle LWT death topics: data/device_A/death, etc.
+        if (key.endsWith("/death")) {
+          const deadDevice = key.replace("/death", "");
+          watchState.set(key, true);
+          console.log(`[MQTT] Device death: ${deadDevice} — marking as broken`);
+          prisma.systemLog.create({
+            data: {
+              timestamp: new Date().toISOString(),
+              source: deadDevice,
+              classKey: "system",
+              payload: `Device ${deadDevice} disconnected (LWT)`,
+              status: "WARN",
+            },
+          }).catch((e) => console.error("[MQTT] Death log error:", e.message));
         }
       } catch {
         watchState.set(key, msg);
@@ -226,11 +325,18 @@ export function subscribeAll(topics: readonly Topic[]): void {
   });
 }
 
-export function publish(t: Topic, payload: unknown): void {
+export function publish(t: Topic | string, payload: unknown): void {
   const c = getClient();
-  const fullTopic = `${MQTT_ROOT}/${t}`;
+  const fullTopic = t.startsWith(`${MQTT_ROOT}/`) || t.startsWith("cmd/") ? t : `${MQTT_ROOT}/${t}`;
   const msg = typeof payload === "string" ? payload : JSON.stringify(payload);
+  console.log(`[MQTT] publish → ${fullTopic}: ${msg}`);
   c.publish(fullTopic, msg);
+}
+
+export function startConveyor(): void {
+  watchState.set("conveyor_stopped", false);
+  publish("cmd/start", "true");
+  console.log("[MQTT] Conveyor restarted (cmd/start published)");
 }
 
 export function disconnect(): void {

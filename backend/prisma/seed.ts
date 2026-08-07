@@ -39,9 +39,9 @@ async function main() {
   // ── Devices ──
   await prisma.device.createMany({
     data: [
-      { id: "DEV-A-01", classKey: "A", grams: 300, timestamp: "10:42:01" },
-      { id: "DEV-B-44", classKey: "B", grams: 250, timestamp: "10:41:59" },
-      { id: "DEV-C-99", classKey: "C", grams: 420, timestamp: "10:42:05" },
+      { id: "device_A", classKey: "A", grams: 480, timestamp: "10:42:01" },
+      { id: "device_B", classKey: "B", grams: 680, timestamp: "10:41:59" },
+      { id: "device_C", classKey: "C", grams: 720, timestamp: "10:42:05" },
     ],
   });
   console.log("  ✓ Devices seeded");

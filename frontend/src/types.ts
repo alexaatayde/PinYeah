@@ -26,8 +26,10 @@ export interface WeighLog {
   grams: number;
   classKey: ClassKey | "system";
   time: string;
+  fullTimestamp?: string;
   company?: string;
   source?: string;
+  orderId?: string;
   status?: "OK" | "REVIEW" | "WARN";
   payload?: string;
 }
@@ -73,6 +75,7 @@ export interface AuditLogEntry {
 export interface CrateInfo {
   crateId: string;
   classKey: ClassKey;
+  orderId: string;
   pineappleCount: number;
   maxCapacity: number;
   totalWeightGrams: number;
