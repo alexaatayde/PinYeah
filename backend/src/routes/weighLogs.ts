@@ -11,7 +11,10 @@ router.get("/", async (req, res) => {
 
   const where: Record<string, unknown> = {};
   if (classKey) where.classKey = classKey;
-  if (orderId) where.crate = { orderId };
+  if (orderId) {
+    const crates = await prisma.crate.findMany({ where: { orderId } });
+    where.crateId = { in: crates.map((c) => c.crateId) };
+  }
 
   const logs = await prisma.processingLog.findMany({
     where,
@@ -23,7 +26,7 @@ router.get("/", async (req, res) => {
     id: Number(l.id),
     grams: l.measuredWeight,
     classKey: l.classKey,
-    time: l.timestamp.length > 8 ? l.timestamp.slice(-8) : l.timestamp,
+    time: l.timestamp,
     fullTimestamp: l.timestamp,
     company: l.classIndexId ?? l.conveyorStation ?? undefined,
     orderId: orderId ?? undefined,

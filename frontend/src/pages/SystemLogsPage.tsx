@@ -6,6 +6,18 @@ import { usePageContext } from "@/lib/pageContext";
 import { useLogStream } from "@/lib/logStore";
 import { Input } from "@/components/ui/input";
 
+const formatTimestamp = (ts: string) => {
+  if (!ts) return "";
+  try {
+    const d = new Date(ts);
+    if (isNaN(d.getTime())) return ts;
+    const pad = (n: number) => n.toString().padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  } catch {
+    return ts;
+  }
+};
+
 export default function SystemLogsPage() {
   const { setTitle, setLogs, setShowLogsPanel } = usePageContext();
   const {
@@ -164,7 +176,7 @@ export default function SystemLogsPage() {
           {/* Log rows */}
           <div className="flex flex-col">
             {filteredLogs.map((log, i) => {
-              const cfg = classConfig[log.classKey];
+              const cfg = classConfig[log.classKey] ?? { hex: "#6b7280", textClass: "text-on-surface-variant", label: log.classKey || "N/A" };
               const isAlternate = i % 2 === 1;
 
               return (
@@ -176,7 +188,7 @@ export default function SystemLogsPage() {
                   style={{ borderLeftColor: cfg.hex }}
                 >
                   <div className="w-36 font-mono text-label-mono text-on-surface-variant">
-                    {log.timestamp}
+                    {formatTimestamp(log.timestamp)}
                   </div>
                   <div className="w-24 font-mono text-label-mono text-on-surface">
                     {log.source}

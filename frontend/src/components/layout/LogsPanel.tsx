@@ -4,6 +4,17 @@ import { classConfig } from "@/lib/classes";
 import { useLogStream } from "@/lib/logStore";
 import type { ClassKey } from "@/types";
 
+const formatTimestamp = (ts: string) => {
+  if (!ts) return "";
+  try {
+    const d = new Date(ts);
+    if (isNaN(d.getTime())) return ts;
+    const pad = (n: number) => n.toString().padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  } catch {
+    return ts;
+  }
+};
 interface LogsPanelProps {
   logs: (WeighLog & { index?: number })[];
   open: boolean;
@@ -144,7 +155,7 @@ export default function LogsPanel({ logs, open, onClose }: LogsPanelProps) {
                   </div>
                   <div className="text-right">
                     <span className="font-mono text-[10px] text-on-surface-variant/60 block">
-                      {log.time}
+                      {formatTimestamp(log.time).slice(-8)}
                     </span>
                     {log.status && (
                       <span

@@ -36,18 +36,15 @@ export default function OrderCard({ order }: OrderCardProps) {
       <div className="absolute top-0 left-0 h-1 w-full" style={{ backgroundColor: cfg.hex }} />
 
       {/* Header */}
-      <div className="relative z-10 flex items-start justify-between">
+      <div className="relative z-20 flex items-start justify-between pointer-events-none">
         <StatusPill label={statusLabel} />
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              className="rounded p-1 text-on-surface-variant opacity-0 transition-opacity group-hover:opacity-100 hover:bg-surface-container-high"
-              onClick={(e) => e.preventDefault()}
-            >
-              <MoreVertical size={20} />
-            </button>
+          <DropdownMenuTrigger
+            className="pointer-events-auto rounded p-1 text-on-surface-variant opacity-0 transition-opacity group-hover:opacity-100 hover:bg-surface-container-high"
+          >
+            <MoreVertical size={20} />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48">
+          <DropdownMenuContent align="end" className="w-48 pointer-events-auto">
             <DropdownMenuItem onClick={() => navigate(`/orders/${order.id}`)}>
               <ExternalLink size={14} className="mr-2" /> View details
             </DropdownMenuItem>
@@ -86,12 +83,12 @@ export default function OrderCard({ order }: OrderCardProps) {
       </div>
 
       {/* Icon */}
-      <div className="relative z-10 flex flex-1 items-center justify-center py-8">
+      <div className="relative z-10 flex flex-1 items-center justify-center py-8 pointer-events-none">
         <Package size={48} className="text-surface-container-highest" />
       </div>
 
       {/* Footer */}
-      <div className="relative z-10 flex flex-col gap-1">
+      <div className="relative z-10 flex flex-col gap-1 pointer-events-none">
         <h3 className="truncate font-sans text-title-sm text-on-surface">{order.company}</h3>
         <p className="font-mono text-label-mono text-on-surface-variant">#{order.id}</p>
         <div className="mt-2 flex items-center justify-between">

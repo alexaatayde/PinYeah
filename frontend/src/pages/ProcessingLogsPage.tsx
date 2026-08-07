@@ -9,6 +9,18 @@ import { usePageContext } from "@/lib/pageContext";
 import { useWebSocket } from "@/lib/useWebSocket";
 import type { AuditLogEntry, ClassKey, ConveyorStation } from "@/types";
 
+const formatTimestamp = (ts: string) => {
+  if (!ts) return "";
+  try {
+    const d = new Date(ts);
+    if (isNaN(d.getTime())) return ts;
+    const pad = (n: number) => n.toString().padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  } catch {
+    return ts;
+  }
+};
+
 export default function ProcessingLogsPage() {
   const { setTitle, setLogs } = usePageContext();
   const [search, setSearch] = useState("");
@@ -44,7 +56,7 @@ export default function ProcessingLogsPage() {
         id: i + 1,
         grams: l.measuredWeight,
         classKey: l.classKey,
-        time: (l.timestamp || "").slice(-8),
+        time: formatTimestamp(l.timestamp || "").slice(-8),
         company: l.classIndexId || "",
       }))
     );
@@ -106,7 +118,7 @@ export default function ProcessingLogsPage() {
       ...filteredLogs.map((l) =>
         [
           l.classIndexId, l.classKey, `${l.measuredWeight} g`, l.weightRange,
-          l.assignedCrate, l.timestamp, l.conveyorStation,
+          l.assignedCrate, formatTimestamp(l.timestamp), l.conveyorStation,
           l.sensorStatus, l.processingStatus,
         ].join(",")
       ),
@@ -377,7 +389,7 @@ export default function ProcessingLogsPage() {
                       {log.assignedCrate}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 font-mono text-label-mono text-on-surface-variant">
-                      {log.timestamp}
+                      {formatTimestamp(log.timestamp)}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 font-mono text-label-mono text-on-surface-variant">
                       {log.conveyorStation}
