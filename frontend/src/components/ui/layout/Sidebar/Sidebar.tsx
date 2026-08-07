@@ -30,7 +30,7 @@ export default function Sidebar({ open, onClose, onOpenLogs }: SidebarProps) {
 
       <aside
         className={`
-          fixed left-0 top-0 z-50 flex h-full w-sidebar flex-col
+          fixed left-0 top-14 z-50 flex h-[calc(100vh-3.5rem)] w-sidebar flex-col
           border-r border-outline-variant bg-primary-container
           transition-transform duration-300
           -translate-x-full md:translate-x-0

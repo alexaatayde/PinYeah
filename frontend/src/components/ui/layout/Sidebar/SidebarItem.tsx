@@ -22,10 +22,10 @@ export default function SidebarItem({ item, onClick }: SidebarItemProps) {
       <button
         type="button"
         onClick={onClick}
-        className="flex w-full items-center gap-3 rounded-md px-4 py-3 text-left text-on-primary-container transition-all duration-200 hover:bg-on-primary-fixed-variant hover:text-on-primary"
+        className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-on-primary-container transition-all duration-200 hover:bg-on-primary-fixed-variant hover:text-on-primary"
       >
-        <Icon size={18} />
-        <span className="font-mono text-label-mono tracking-wider">
+        <Icon size={16} />
+        <span className="font-mono text-label-mono tracking-wide">
           {item.title}
         </span>
       </button>
@@ -37,14 +37,14 @@ export default function SidebarItem({ item, onClick }: SidebarItemProps) {
     <Link
       to={item.path}
       className={cn(
-        "flex items-center gap-3 rounded-md px-4 py-3 transition-all duration-200",
+        "flex items-center gap-2.5 rounded-md px-3 py-2 transition-all duration-200",
         isActive
-          ? "border-l-4 border-tertiary-fixed bg-on-primary-fixed-variant text-tertiary-fixed opacity-90 scale-[0.98]"
+          ? "border-l-4 border-tertiary-fixed bg-on-primary-fixed-variant text-tertiary-fixed opacity-90"
           : "text-on-primary-container hover:bg-on-primary-fixed-variant hover:text-on-primary"
       )}
     >
-      <Icon size={18} />
-      <span className="font-mono text-label-mono tracking-wider">
+      <Icon size={16} />
+      <span className="font-mono text-label-mono tracking-wide">
         {item.title}
       </span>
     </Link>

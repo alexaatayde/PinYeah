@@ -20,7 +20,7 @@ function LogSeeder() {
 function LayoutShell() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [logsOpen, setLogsOpen] = useState(false);
-  const { breadcrumb, title, logs, showLogsPanel } = usePageContext();
+  const { logs, showLogsPanel } = usePageContext();
   const { pathname } = useLocation();
 
   return (
@@ -36,12 +36,10 @@ function LayoutShell() {
       <TopBar
         onMenuToggle={() => setSidebarOpen(!sidebarOpen)}
         onLogsToggle={() => setLogsOpen(!logsOpen)}
-        breadcrumb={breadcrumb}
-        title={title}
       />
       <main
         key={pathname}
-        className={`min-h-screen pt-16 pb-12 overflow-x-hidden md:ml-sidebar px-gutter lg:px-container-padding ${
+        className={`min-h-screen pt-20 pb-12 overflow-x-hidden md:ml-sidebar px-6 lg:px-8 ${
           showLogsPanel ? "xl:mr-logs" : ""
         }`}
       >

@@ -42,7 +42,7 @@ export default function LogsPanel({ logs, open, onClose }: LogsPanelProps) {
 
       <aside
         className={`
-          fixed right-0 top-0 z-50 flex h-full w-logs flex-col border-l border-outline-variant bg-surface-container pt-16 shadow-[-4px_0_15px_rgba(0,0,0,0.03)]
+          fixed right-0 top-14 z-40 flex h-[calc(100vh-3.5rem)] w-logs flex-col border-l border-outline-variant bg-surface-container shadow-[-4px_0_15px_rgba(0,0,0,0.03)]
           transition-transform duration-300
           translate-x-full xl:translate-x-0
           ${open ? "translate-x-0" : ""}
