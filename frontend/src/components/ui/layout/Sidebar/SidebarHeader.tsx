@@ -1,12 +1,7 @@
-export default function SidebarHeader() {
+export default function Sidebar() {
   return (
-    <div className="px-5 py-5">
-      {/* Logo as the primary element — fills available width */}
-      <img
-        src="/PinYeah_Logo.svg"
-        alt="PinYEAH"
-        className="mb-3 h-auto w-full max-w-[200px] object-contain"
-      />
+    <div className="flex flex-1 flex-col px-2 py-3">
+      <SidebarNavigation onOpenLogs={onOpenLogs} />
     </div>
   );
 }

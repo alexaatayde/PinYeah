@@ -107,87 +107,75 @@ export default function DashboardPage() {
   }, [orders]);
 
   return (
-    <div>
+    <div className="space-y-6">
+
       {/* Pending Order Alert */}
       {alertVisible && (
-        <div className="mb-8 flex items-center justify-between rounded-lg border border-outline-variant bg-surface-container-lowest p-4 shadow-sm">
+        <div className="flex items-center justify-between rounded-lg border border-outline-variant bg-surface-container-lowest px-4 py-3 shadow-sm">
           <div className="flex items-center gap-3">
-            <Info size={20} className="text-class-b" />
+            <Info size={16} className="shrink-0 text-class-b" />
             <div>
               <span className="font-sans text-body-base font-medium text-on-surface">
                 Pending order confirmation
               </span>
-              <p className="mt-0.5 font-mono text-label-mono text-on-surface-variant">
+              <p className="font-mono text-label-mono text-on-surface-variant">
                 ORD-9021 requires approval before processing can begin.
               </p>
             </div>
           </div>
           <button
             onClick={() => setAlertVisible(false)}
-            className="text-on-surface-variant transition-colors hover:text-on-surface"
+            className="ml-4 shrink-0 text-on-surface-variant transition-colors hover:text-on-surface"
           >
-            <X size={18} />
+            <X size={16} />
           </button>
         </div>
       )}
 
+      {/* Page title */}
+      <div>
+        <h1 className="font-sans text-display-lg font-bold text-on-surface">Dashboard</h1>
+        <p className="mt-0.5 font-mono text-label-mono text-on-surface-variant">Live overview of orders and conveyor activity</p>
+      </div>
+
       {/* Quick Stats Row */}
-      <div className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-        <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-4">
-          <Package size={20} className="mb-2 text-on-surface-variant" />
-          <p className="font-sans text-headline-md font-bold text-on-surface">
-            {stats.totalOrders}
-          </p>
-          <p className="font-mono text-label-mono text-on-surface-variant">
-            Total Orders
-          </p>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-3">
+          <Package size={16} className="mb-1.5 text-on-surface-variant" />
+          <p className="font-sans text-headline-md font-bold text-on-surface">{stats.totalOrders}</p>
+          <p className="font-mono text-label-mono text-on-surface-variant">Total Orders</p>
         </div>
-        <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-4">
-          <Activity size={20} className="mb-2 text-class-a" />
-          <p className="font-sans text-headline-md font-bold text-on-surface">
-            {stats.activeOrders}
-          </p>
-          <p className="font-mono text-label-mono text-on-surface-variant">
-            Active
-          </p>
+        <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-3">
+          <Activity size={16} className="mb-1.5 text-class-a" />
+          <p className="font-sans text-headline-md font-bold text-on-surface">{stats.activeOrders}</p>
+          <p className="font-mono text-label-mono text-on-surface-variant">Active</p>
         </div>
-        <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-4">
-          <AlertTriangle size={20} className="mb-2 text-class-b" />
-          <p className="font-sans text-headline-md font-bold text-on-surface">
-            {stats.urgentCount}
-          </p>
-          <p className="font-mono text-label-mono text-on-surface-variant">
-            Urgent
-          </p>
+        <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-3">
+          <AlertTriangle size={16} className="mb-1.5 text-class-b" />
+          <p className="font-sans text-headline-md font-bold text-on-surface">{stats.urgentCount}</p>
+          <p className="font-mono text-label-mono text-on-surface-variant">Urgent</p>
         </div>
-        <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-4">
-          <p className="font-sans text-headline-md font-bold text-on-surface">
-            {stats.totalProcessed.toLocaleString()}
-          </p>
-          <p className="font-mono text-label-mono text-on-surface-variant">
-            Units Processed
-          </p>
+        <div className="rounded-lg border border-outline-variant bg-surface-container-lowest p-3">
+          <Gauge size={16} className="mb-1.5 text-on-surface-variant" />
+          <p className="font-sans text-headline-md font-bold text-on-surface">{stats.totalProcessed.toLocaleString()}</p>
+          <p className="font-mono text-label-mono text-on-surface-variant">Units Processed</p>
         </div>
       </div>
 
       {/* Latest Reading — live from MQTT */}
       {watch.reading && (
-        <div className="mb-8 overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
-          <div className="flex items-center gap-3 border-b border-outline-variant/50 px-5 py-3">
-            <Radio size={16} className="text-class-a animate-pulse" />
-            <span className="font-mono text-label-mono font-semibold text-on-surface-variant">
-              LATEST READING
-            </span>
+        <div className="overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm">
+          <div className="flex items-center gap-3 border-b border-outline-variant/50 px-4 py-2.5">
+            <Radio size={14} className="text-class-a animate-pulse" />
+            <span className="font-mono text-label-mono font-semibold text-on-surface-variant">LATEST READING</span>
             <span className="ml-auto font-mono text-label-mono text-on-surface-variant/60">
               {watch.reading.timestamp?.slice(-8) ?? "—"}
             </span>
           </div>
-          <div className="flex flex-wrap items-center gap-6 px-5 py-4">
+          <div className="flex flex-wrap items-center gap-6 px-4 py-3">
             <div className="flex items-center gap-2">
               <span className="font-mono text-label-mono text-on-surface-variant">Device</span>
-              <span className="font-mono text-label-mono font-bold text-on-surface">
-                {watch.reading.device_id ?? "—"}
-              </span>
+              <span className="font-mono text-label-mono font-bold text-on-surface">{watch.reading.device_id ?? "—"}</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="font-mono text-label-mono text-on-surface-variant">Weight</span>
@@ -199,16 +187,13 @@ export default function DashboardPage() {
               <span className="font-mono text-label-mono text-on-surface-variant">Class</span>
               {watch.reading.weight_class && classConfig[watch.reading.weight_class as keyof typeof classConfig] ? (
                 <span
-                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-label-mono font-bold"
+                  className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-mono text-label-mono font-bold"
                   style={{
                     backgroundColor: classConfig[watch.reading.weight_class as keyof typeof classConfig].hex + "20",
                     color: classConfig[watch.reading.weight_class as keyof typeof classConfig].hex,
                   }}
                 >
-                  <span
-                    className="inline-block h-2 w-2 rounded-full"
-                    style={{ backgroundColor: classConfig[watch.reading.weight_class as keyof typeof classConfig].hex }}
-                  />
+                  <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: classConfig[watch.reading.weight_class as keyof typeof classConfig].hex }} />
                   CLASS {watch.reading.weight_class}
                 </span>
               ) : (
@@ -228,173 +213,118 @@ export default function DashboardPage() {
       )}
 
       {/* Orders Section */}
-      <section className="mb-12">
-        <div className="mb-4 flex items-end justify-between">
-          <h2 className="font-sans text-display-lg font-bold text-on-surface">
-            Orders
-          </h2>
-          <Link
-            to="/orders"
-            className="font-mono text-label-mono text-on-surface-variant transition-colors hover:text-on-surface"
-          >
-            view all &rarr;
+      <section>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-sans text-title-sm font-semibold text-on-surface">Orders</h2>
+          <Link to="/orders" className="font-mono text-label-mono text-on-surface-variant transition-colors hover:text-on-surface">
+            view all →
           </Link>
         </div>
-
-        <div className="flex gap-4 overflow-x-auto pb-4 hide-scrollbar snap-x">
+        <div className="flex gap-3 overflow-x-auto pb-2 hide-scrollbar snap-x">
           {orders.map((order) => (
             <DashboardOrderCard key={order.id} order={order} />
           ))}
         </div>
-
-        <hr className="mt-8 border-t border-dashed border-outline-variant" />
       </section>
 
-      {/* Conveyor controls */}
+      {/* Conveyor Controls */}
       <section>
-        <div className="mb-4 flex items-center gap-3">
+        <h2 className="mb-3 font-sans text-title-sm font-semibold text-on-surface">Conveyor Controls</h2>
+        <div className="flex items-center gap-3">
           <button
             onClick={handleStartConveyor}
-            className="rounded-lg bg-primary px-5 py-2 font-mono text-label-mono font-bold text-on-primary hover:bg-primary/90 transition-colors"
+            className="rounded-lg bg-primary px-4 py-2 font-mono text-label-mono font-bold text-on-primary hover:bg-primary/90 transition-colors"
           >
             ▶ Start Conveyor
           </button>
           <button
             onClick={handleStopConveyor}
-            className="rounded-lg border border-error bg-error/10 px-5 py-2 font-mono text-label-mono font-bold text-error hover:bg-error/20 transition-colors"
+            className="rounded-lg border border-error bg-error/10 px-4 py-2 font-mono text-label-mono font-bold text-error hover:bg-error/20 transition-colors"
           >
             ◼ Stop Conveyor
           </button>
         </div>
+
+        {/* Conveyor stopped alert */}
+        {conveyorStopped && (
+          <div className="mt-3 rounded-lg border border-error/30 bg-error/5 p-4 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <AlertTriangle size={20} className="shrink-0 text-error" />
+              <div>
+                <h3 className="font-sans text-body-base font-bold text-error">Conveyor Stopped</h3>
+                <p className="font-mono text-label-mono text-on-surface-variant">
+                  Overfeeding detected — conveyor halted. Resolve crate capacity then restart.
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={handleStartConveyor}
+              className="shrink-0 ml-4 rounded-lg bg-primary px-4 py-2 font-mono text-label-mono font-bold text-on-primary hover:bg-primary/90 transition-colors"
+            >
+              Restart
+            </button>
+          </div>
+        )}
       </section>
 
-      {/* Conveyor stopped alert */}
-      {conveyorStopped && (
-        <div className="rounded-lg border border-error/30 bg-error/5 p-6 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <AlertTriangle size={28} className="text-error" />
-            <div>
-              <h3 className="font-sans text-title-sm font-bold text-error">Conveyor Stopped</h3>
-              <p className="font-mono text-label-mono text-on-surface-variant mt-1">
-                Overfeeding detected — conveyor has been halted. Resolve crate capacity then restart.
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={handleStartConveyor}
-            className="shrink-0 rounded-lg bg-primary px-6 py-3 font-mono text-label-mono font-bold text-on-primary hover:bg-primary/90 transition-colors"
-          >
-            Restart Conveyor
-          </button>
-        </div>
-      )}
-
-      {/* Conveyor Stations — live from MQTT */}
+      {/* Conveyor Stations */}
       <section>
-        <div className="mb-4 flex items-end justify-between">
-          <h2 className="font-sans text-display-lg font-bold text-on-surface">
-            Conveyor Stations
-          </h2>
-          <span className="font-mono text-label-mono text-on-surface-variant">
-            live &middot; updating every 2s
-          </span>
-          <Link
-            to="/processing-logs"
-            className="font-mono text-label-mono text-on-surface-variant transition-colors hover:text-on-surface"
-          >
-            view processing logs &rarr;
-          </Link>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-sans text-title-sm font-semibold text-on-surface">Conveyor Stations</h2>
+          <div className="flex items-center gap-4">
+            <span className="font-mono text-label-mono text-on-surface-variant">live · every 2s</span>
+            <Link to="/processing-logs" className="font-mono text-label-mono text-on-surface-variant transition-colors hover:text-on-surface">
+              view logs →
+            </Link>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {stations.map((station) => {
             const cfg = classConfig[station.classKey];
             const range = classWeightRanges[station.classKey];
-
             return (
               <div
                 key={station.id}
-                className="relative overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm transition-colors hover:border-outline"
+                className="relative overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest p-4 shadow-sm transition-colors hover:border-outline"
               >
-                {/* Top color strip */}
-                <div
-                  className="absolute top-0 left-0 h-1 w-full"
-                  style={{ backgroundColor: cfg.hex }}
-                />
-
-                {/* Header */}
-                <div className="mb-4 flex items-start justify-between">
+                <div className="absolute top-0 left-0 h-1 w-full" style={{ backgroundColor: cfg.hex }} />
+                <div className="mb-3 flex items-start justify-between">
                   <div>
-                    <h3 className="font-sans text-title-sm font-semibold text-on-surface">
-                      {station.name}
-                    </h3>
-                    <p className="mt-0.5 font-mono text-label-mono text-on-surface-variant">
-                      {station.id} &middot; {station.deviceId}
-                    </p>
+                    <h3 className="font-sans text-body-base font-semibold text-on-surface">{station.name}</h3>
+                    <p className="font-mono text-label-mono text-on-surface-variant">{station.id} · {station.deviceId}</p>
                   </div>
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-label-mono ${
-                      station.status === "broken"
-                        ? "border-error/30 bg-error/5 text-error"
-                        : station.status === "operational"
-                          ? "border-class-a/30 bg-class-a/5 text-class-a"
-                          : "border-outline-variant bg-surface-container text-on-surface-variant"
-                    }`}
-                  >
-                    <Gauge size={14} />
+                  <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-label-mono ${
+                    station.status === "broken"
+                      ? "border-error/30 bg-error/5 text-error"
+                      : station.status === "operational"
+                        ? "border-class-a/30 bg-class-a/5 text-class-a"
+                        : "border-outline-variant bg-surface-container text-on-surface-variant"
+                  }`}>
+                    <Gauge size={12} />
                     {station.status === "broken" ? "Broken" : station.status === "operational" ? "Live" : "Idle"}
                   </span>
                 </div>
-
-                {/* Current reading */}
-                <div className="mb-4 rounded-lg bg-surface p-4 text-center">
-                  <p className="font-mono text-label-mono text-on-surface-variant">
-                    Current Weight
-                  </p>
-                  <p className="mt-1 font-sans text-headline-md font-bold text-on-surface">
-                    {station.currentWeight} g
-                  </p>
-                  <p className="mt-0.5 font-mono text-label-mono" style={{ color: cfg.hex }}>
-                    {cfg.label} &middot; {range.label}
-                  </p>
+                <div className="mb-3 rounded-lg bg-surface p-3 text-center">
+                  <p className="font-mono text-label-mono text-on-surface-variant">Current Weight</p>
+                  <p className="mt-0.5 font-sans text-headline-md font-bold text-on-surface">{station.currentWeight} g</p>
+                  <p className="font-mono text-label-mono" style={{ color: cfg.hex }}>{cfg.label} · {range.label}</p>
                 </div>
-
-                {/* Stats */}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <p className="font-mono text-label-mono text-on-surface-variant">
-                      Processed
-                    </p>
-                    <p className="font-sans text-title-sm font-semibold text-on-surface">
-                      {station.processed}
-                    </p>
+                    <p className="font-mono text-label-mono text-on-surface-variant">Processed</p>
+                    <p className="font-sans text-body-base font-semibold text-on-surface">{station.processed}</p>
                   </div>
                   <div>
-                    <p className="font-mono text-label-mono text-on-surface-variant">
-                      Sensor
-                    </p>
-                    <p
-                      className={`font-sans text-title-sm font-semibold ${
-                        station.sensorHealth === "OK"
-                          ? "text-class-a"
-                          : station.sensorHealth === "WARN"
-                            ? "text-class-b"
-                            : "text-on-surface-variant"
-                      }`}
-                    >
-                      {station.sensorHealth}
-                    </p>
+                    <p className="font-mono text-label-mono text-on-surface-variant">Sensor</p>
+                    <p className={`font-sans text-body-base font-semibold ${
+                      station.sensorHealth === "OK" ? "text-class-a" : station.sensorHealth === "WARN" ? "text-class-b" : "text-on-surface-variant"
+                    }`}>{station.sensorHealth}</p>
                   </div>
                 </div>
-
-                {/* Footer */}
-                <div className="mt-4 flex items-center justify-between border-t border-surface-variant pt-3">
-                  <span className="font-mono text-label-mono text-on-surface-variant">
-                    Last event
-                  </span>
-                  <span className="font-mono text-label-mono text-on-surface-variant">
-                    {station.lastEventTime}
-                  </span>
+                <div className="mt-3 flex items-center justify-between border-t border-surface-variant pt-2">
+                  <span className="font-mono text-label-mono text-on-surface-variant">Last event</span>
+                  <span className="font-mono text-label-mono text-on-surface-variant">{station.lastEventTime}</span>
                 </div>
               </div>
             );

@@ -100,20 +100,20 @@
   /* ---- Typography ---- */
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --text-label-mono: 12px;
-  --text-label-mono--line-height: 16px;
-  --text-label-mono--letter-spacing: 0.05em;
+  --text-label-mono: 11px;
+  --text-label-mono--line-height: 15px;
+  --text-label-mono--letter-spacing: 0.04em;
   --text-label-mono--font-weight: 500;
-  --text-body-base: 14px;
-  --text-body-base--line-height: 20px;
-  --text-title-sm: 18px;
-  --text-title-sm--line-height: 28px;
+  --text-body-base: 12px;
+  --text-body-base--line-height: 18px;
+  --text-title-sm: 14px;
+  --text-title-sm--line-height: 20px;
   --text-title-sm--font-weight: 600;
-  --text-headline-md: 24px;
-  --text-headline-md--line-height: 32px;
+  --text-headline-md: 18px;
+  --text-headline-md--line-height: 26px;
   --text-headline-md--font-weight: 600;
-  --text-display-lg: 30px;
-  --text-display-lg--line-height: 38px;
+  --text-display-lg: 22px;
+  --text-display-lg--line-height: 30px;
   --text-display-lg--letter-spacing: -0.02em;
   --text-display-lg--font-weight: 700;
 }
