@@ -261,6 +261,40 @@ export function getClient(): MqttClient {
           }).catch((e) => {
             console.error("[MQTT] SystemLog write error:", (e as Error).message);
           });
+
+          // Clear death state when device is sending readings
+          if (r.device_id) {
+            const wasDead = watchState.get(`${r.device_id}/death`);
+            if (wasDead) {
+              console.log(`[MQTT] Device recovered: ${r.device_id}`);
+              prisma.systemLog.create({
+                data: {
+                  timestamp: new Date().toISOString(),
+                  source: r.device_id,
+                  classKey: "system",
+                  payload: `Device ${r.device_id} reconnected`,
+                  status: "OK",
+                },
+              }).catch((e) => console.error("[MQTT] Recovery log error:", e.message));
+            }
+            watchState.set(`${r.device_id}/death`, false);
+          }
+        }
+
+        // Handle LWT death topics: data/device_A/death, etc.
+        if (key.endsWith("/death")) {
+          const deadDevice = key.replace("/death", "");
+          watchState.set(key, true);
+          console.log(`[MQTT] Device death: ${deadDevice} — marking as broken`);
+          prisma.systemLog.create({
+            data: {
+              timestamp: new Date().toISOString(),
+              source: deadDevice,
+              classKey: "system",
+              payload: `Device ${deadDevice} disconnected (LWT)`,
+              status: "WARN",
+            },
+          }).catch((e) => console.error("[MQTT] Death log error:", e.message));
         }
       } catch {
         watchState.set(key, msg);

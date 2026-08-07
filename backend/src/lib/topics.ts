@@ -43,6 +43,9 @@ export const TOPICS = [
   "b_diffuser",
   "a_diffuser",
   "reading",
+  "device_A/death",
+  "device_B/death",
+  "device_C/death",
 ] as const;
 
 export type Topic = (typeof TOPICS)[number];

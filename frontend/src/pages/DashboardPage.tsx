@@ -16,7 +16,7 @@ interface LiveStation {
   classKey: ClassKey;
   currentWeight: number;
   processed: number;
-  status: "operational" | "idle";
+  status: "operational" | "idle" | "broken";
   sensorHealth: string;
   lastEventTime: string;
 }
@@ -26,29 +26,32 @@ function buildStations(watch: ReturnType<typeof useWatch>["state"]): LiveStation
   const aw = Number(watch.a_current_weight ?? 0);
   const bw = Number(watch.b_current_weight ?? 0);
   const cw = Number(watch.c_current_weight ?? 0);
+  const aDead = watch["device_A/death"] === true || watch["device_A/death"] === "true";
+  const bDead = watch["device_B/death"] === true || watch["device_B/death"] === "true";
+  const cDead = watch["device_C/death"] === true || watch["device_C/death"] === "true";
   return [
     {
       id: "Station 1", deviceId: "device_A", name: "Conveyor Line A", classKey: "A",
       currentWeight: aw,
       processed: watch.a_counter ?? 0,
-      status: aw > 0 ? "operational" : "idle",
-      sensorHealth: "OK",
+      status: aDead ? "broken" : (aw > 0 ? "operational" : "idle"),
+      sensorHealth: aDead ? "WARN" : "OK",
       lastEventTime: ts,
     },
     {
       id: "Station 2", deviceId: "device_B", name: "Conveyor Line B", classKey: "B",
-      currentWeight: Math.round(bw),
+      currentWeight: bw,
       processed: watch.b_counter ?? 0,
-      status: bw > 0 ? "operational" : "idle",
-      sensorHealth: "OK",
+      status: bDead ? "broken" : (bw > 0 ? "operational" : "idle"),
+      sensorHealth: bDead ? "WARN" : "OK",
       lastEventTime: ts,
     },
     {
       id: "Station 3", deviceId: "device_C", name: "Conveyor Line C", classKey: "C",
-      currentWeight: Math.round(cw),
+      currentWeight: cw,
       processed: watch.c_counter ?? 0,
-      status: cw > 0 ? "operational" : "idle",
-      sensorHealth: "OK",
+      status: cDead ? "broken" : (cw > 0 ? "operational" : "idle"),
+      sensorHealth: cDead ? "WARN" : "OK",
       lastEventTime: ts,
     },
   ];
@@ -331,13 +334,15 @@ export default function DashboardPage() {
                   </div>
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-label-mono ${
-                      station.status === "operational"
-                        ? "border-class-a/30 bg-class-a/5 text-class-a"
-                        : "border-outline-variant bg-surface-container text-on-surface-variant"
+                      station.status === "broken"
+                        ? "border-error/30 bg-error/5 text-error"
+                        : station.status === "operational"
+                          ? "border-class-a/30 bg-class-a/5 text-class-a"
+                          : "border-outline-variant bg-surface-container text-on-surface-variant"
                     }`}
                   >
                     <Gauge size={14} />
-                    {station.status === "operational" ? "Live" : "Idle"}
+                    {station.status === "broken" ? "Broken" : station.status === "operational" ? "Live" : "Idle"}
                   </span>
                 </div>
 
